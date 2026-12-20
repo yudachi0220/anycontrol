@@ -6,7 +6,7 @@ pub const CUSTOM_BUILD: bool = option_env!("RC_CUSTOM_BUILD").is_some();
 
 #[cfg(any(test, win_mac_desktop))]
 /// Own fork: the app's links (release notes, repo) point here, not upstream.
-pub const GITHUB_URL: &str = "https://github.com/yudachi0220/remote-control";
+pub const GITHUB_URL: &str = "https://github.com/yudachi0220/anycontrol";
 
 /// Product brand shown in titles, tray, notifications and dialogs.
 pub const APP_NAME: &str = "AnyControl";
@@ -25,7 +25,7 @@ pub fn manifest_urls() -> Vec<String> {
 
 #[cfg(any(test, win_mac_desktop))]
 pub fn manifest_urls_for(manifest: &str) -> Vec<String> {
-    const CNB_REPO: &str = "yudachi0220/remote-control";
+    const CNB_REPO: &str = "yudachi0220/anycontrol";
     let mut urls = Vec::with_capacity(2);
     if !CNB_REPO.is_empty() {
         urls.push(format!("https://cnb.cool/{CNB_REPO}/-/releases/download/latest/{manifest}"));

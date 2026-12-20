@@ -10,7 +10,7 @@
   <p>个人维护分支（fork of <a href="https://github.com/Peteroooooooo/remote-control">Peteroooooooo/remote-control</a>），品牌名 AnyControl：自托管更新源、自定义图标与品牌、关机/重启免连接指令、指纹门自动解锁等定制。</p>
   <p>基于 Rust & iroh · Windows / macOS / Linux 三端互控 · 4K / 144 fps / 4:4:4 · 双向文件传输<br />虚拟屏 / 隐私屏 / Xbox 手柄 / 虚拟键鼠 · 支持自建中转</p>
   <p>
-    <a href="https://github.com/yudachi0220/remote-control/releases/latest"><strong>下载最新版 (本分支 Releases)</strong></a> ·
+    <a href="https://github.com/yudachi0220/anycontrol/releases/latest"><strong>下载最新版 (本分支 Releases)</strong></a> ·
     <a href="https://github.com/Peteroooooooo/remote-control/releases/latest"><strong>上游原版 (CNB/GitHub)</strong></a>
   </p>
   <p>
