@@ -58,7 +58,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "top.casses.anycontrol"
+        applicationId = "com.anycontrol"
         minSdk = 29
         targetSdk = 35
         versionCode = appVersionCode
