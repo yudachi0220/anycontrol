@@ -19,9 +19,6 @@
 - Rebranded to **AnyControl** with a new icon across desktop (exe / tray / notifications / title bar) and the Android launcher;
 - Lobby device menu gains **shut down / restart**: sent over the terminal channel, no session required;
 - New **lock-screen auto-unlock**: a saved credential is sent automatically when connecting to a locked host, gated by a phone fingerprint / device-password check;
-- Privacy-screen and lock-on-disconnect linkage fixed: a privacy session always locks on disconnect;
-- Self-hosted relay can be reached by **DNS name**, so dynamic public IP changes need no reconfiguration;
-- Security page entries trimmed; update manifests and repo links point to this fork (no upstream update prompts).
 
 ### v1.3.6 (upstream baseline)
 
