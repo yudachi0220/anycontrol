@@ -54,7 +54,7 @@ android {
     compileSdk = 35
 
     base {
-        archivesName.set("remote-control")
+        archivesName.set("anycontrol")
     }
 
     defaultConfig {
