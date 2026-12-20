@@ -489,8 +489,8 @@ impl PrivacyController {
         log!("privacy: helper lost; remote desktop stopped, cover not confirmed");
         let _ = thread::Builder::new().name("privacy-notice".into()).spawn(|| {
             let script = tr(
-                r#"display notification "隐私屏意外中断，远程桌面已停止。请检查这台 Mac。" with title "Remote Control""#,
-                r#"display notification "Privacy screen interrupted. Remote desktop stopped. Check this Mac." with title "Remote Control""#,
+                r#"display notification "隐私屏意外中断，远程桌面已停止。请检查这台 Mac。" with title "AnyControl""#,
+                r#"display notification "Privacy screen interrupted. Remote desktop stopped. Check this Mac." with title "AnyControl""#,
             );
             if !Command::new("/usr/bin/osascript").args(["-e", script]).status().is_ok_and(|s| s.success()) {
                 log!("privacy: local notification unavailable");

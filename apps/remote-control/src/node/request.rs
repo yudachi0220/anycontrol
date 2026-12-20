@@ -120,7 +120,7 @@ impl Node {
         let reply = request("ipc-version").context("could not check the running node's local IPC version")?;
         if reply != format!("ok\t{}", Self::LOCAL_IPC_VERSION) {
             // A malformed reply may contain a credential. Do not print it.
-            bail!("local IPC version mismatch (expected {}); update and restart the running Remote Control service, lobby, or host", Self::LOCAL_IPC_VERSION);
+            bail!("local IPC version mismatch (expected {}); update and restart the running AnyControl service, lobby, or host", Self::LOCAL_IPC_VERSION);
         }
         Ok(())
     }

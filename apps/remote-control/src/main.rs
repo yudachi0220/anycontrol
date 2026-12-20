@@ -176,8 +176,8 @@ macro_rules! log {
 
 #[derive(Parser)]
 #[command(version = release::APP_VERSION)]
-#[cfg_attr(feature = "desktop", command(about = "remote control: desktop, terminal and file transfer"))]
-#[cfg_attr(not(feature = "desktop"), command(about = "remote control: headless terminal and file transfer", arg_required_else_help = true))]
+    #[cfg_attr(feature = "desktop", command(about = "AnyControl: desktop, terminal and file transfer"))]
+    #[cfg_attr(not(feature = "desktop"), command(about = "AnyControl: headless terminal and file transfer", arg_required_else_help = true))]
 struct Cli {
     /// Without a command: the lobby on desktop builds, usage on headless builds.
     #[command(subcommand)]

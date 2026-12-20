@@ -1712,7 +1712,7 @@ fn build_report(
             let label = sys_brand_label.as_deref().unwrap_or("");
             if is_en() {
                 format!(
-                    "Both System Proxy ({label}) and a TUN/VPN adapter are active. For personal proxy apps, turning OFF TUN mode and keeping System Proxy is easiest (Remote Control bypasses system proxies). For corporate VPNs, follow IT policy or ignore if checks below pass."
+                    "Both System Proxy ({label}) and a TUN/VPN adapter are active. For personal proxy apps, turning OFF TUN mode and keeping System Proxy is easiest (AnyControl bypasses system proxies). For corporate VPNs, follow IT policy or ignore if checks below pass."
                 )
             } else {
                 format!(
@@ -1721,14 +1721,14 @@ fn build_report(
             }
         } else if fake_ip.is_some() {
             tr(
-                "最简单通用解法（无需写任何规则）：在 Clash / v2rayN 等代理软件中关闭「TUN 模式 / 虚拟网卡」，只保留「系统代理」——本软件会自动绕过系统代理，上网与远程控制互不干扰。若必须开 TUN，请为 Remote Control 添加进程直连，并将 *.relay.n0.iroh.link 及自建中转域名加入 fake-ip-filter。",
-                "Simplest zero-rule fix: turn OFF TUN / Virtual NIC mode in Clash/v2rayN and keep only System Proxy — Remote Control bypasses system proxies automatically. If you must keep TUN on, exclude Remote Control and add *.relay.n0.iroh.link (and your private relay domain) to fake-ip-filter.",
+                "最简单通用解法（无需写任何规则）：在 Clash / v2rayN 等代理软件中关闭「TUN 模式 / 虚拟网卡」，只保留「系统代理」——本软件会自动绕过系统代理，上网与远程控制互不干扰。若必须开 TUN，请为 AnyControl 添加进程直连，并将 *.relay.n0.iroh.link 及自建中转域名加入 fake-ip-filter。",
+                "Simplest zero-rule fix: turn OFF TUN / Virtual NIC mode in Clash/v2rayN and keep only System Proxy — AnyControl bypasses system proxies automatically. If you must keep TUN on, exclude AnyControl and add *.relay.n0.iroh.link (and your private relay domain) to fake-ip-filter.",
             )
             .into()
         } else {
             tr(
-                "若为个人代理软件，最简单做法是关闭「TUN 模式 / 虚拟网卡」仅保留「系统代理」（本程序自动绕过系统代理）；若必须开 TUN，请将 Remote Control 设为进程直连。若为企业 VPN，请按 IT 规范处理，下方检测正常可忽略。",
-                "For personal proxy apps, turning OFF TUN / Virtual NIC mode and keeping System Proxy is easiest (Remote Control bypasses system proxies). If you must keep TUN on, exclude Remote Control. For corporate VPNs, follow IT policy or ignore if checks below pass.",
+                "若为个人代理软件，最简单做法是关闭「TUN 模式 / 虚拟网卡」仅保留「系统代理」（本程序自动绕过系统代理）；若必须开 TUN，请将 AnyControl 设为进程直连。若为企业 VPN，请按 IT 规范处理，下方检测正常可忽略。",
+                "For personal proxy apps, turning OFF TUN / Virtual NIC mode and keeping System Proxy is easiest (AnyControl bypasses system proxies). If you must keep TUN on, exclude AnyControl. For corporate VPNs, follow IT policy or ignore if checks below pass.",
             )
             .into()
         };
@@ -1805,7 +1805,7 @@ fn build_report(
             .into(),
             detail: tr(
                 "检测到系统代理已开启，本软件默认直连不走系统代理，无需关闭",
-                "The system proxy is active; Remote Control bypasses it automatically",
+                "The system proxy is active; AnyControl bypasses it automatically",
             )
             .into(),
             guidance: String::new(),
@@ -2261,8 +2261,8 @@ fn build_report(
                     format!("出网 IPv6 经过虚拟网卡 {tun_name}（{src}），非本机公网地址")
                 },
                 guidance: tr(
-                    "若为个人代理软件，可关闭「TUN 模式」仅保留「系统代理」（本程序自动绕过系统代理）；如需保留 TUN，请在 TUN 设置中关闭 IPv6 或为 Remote Control 添加直连规则。若为企业 VPN，请按 IT 规范处理。",
-                    "For personal proxy apps, turn OFF TUN mode and keep System Proxy only (Remote Control bypasses system proxies); to keep TUN on, disable IPv6 in TUN settings or exclude Remote Control. For corporate VPNs, follow IT policy.",
+                    "若为个人代理软件，可关闭「TUN 模式」仅保留「系统代理」（本程序自动绕过系统代理）；如需保留 TUN，请在 TUN 设置中关闭 IPv6 或为 AnyControl 添加直连规则。若为企业 VPN，请按 IT 规范处理。",
+                    "For personal proxy apps, turn OFF TUN mode and keep System Proxy only (AnyControl bypasses system proxies); to keep TUN on, disable IPv6 in TUN settings or exclude AnyControl. For corporate VPNs, follow IT policy.",
                 )
                 .into(),
                 actions: vec![FixAction::CopyText {

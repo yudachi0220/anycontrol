@@ -146,7 +146,7 @@ pub struct CodeArgs {
 pub fn code(a: CodeArgs) -> Result<()> {
     let request = |cmd: &str| -> Result<String> {
         let call = |line: &str| node::call_here(line).context(
-            "cannot reach a local Remote Control node; start the lobby, the background service, or `remote-control host` in this session"
+            "cannot reach a local AnyControl node; start the lobby, the background service, or `remote-control host` in this session"
         );
         node::Node::check_local_ipc_version(call)?;
         call(cmd)
@@ -218,7 +218,7 @@ fn format_batch_code_output(reply: &str, ttl_hours: u64, max_devices: usize, jso
 fn format_code_output(reply: &str, json: bool) -> Result<String> {
     // Never echo a malformed reply: it may still contain a usable invitation.
     if reply.starts_with("err\t") {
-        bail!("the node could not issue a connection code; in service mode, open the Remote Control lobby first");
+        bail!("the node could not issue a connection code; in service mode, open the AnyControl lobby first");
     }
     let code = reply.strip_prefix("ok\t").ok_or_else(|| anyhow!("unexpected node reply to code request"))?.trim();
     let parsed = ConnCode::decode(code).map_err(|_| anyhow!("invalid connection code returned by node"))?;
@@ -988,8 +988,8 @@ mod tests {
 
     #[test]
     fn code_output_explains_closed_lobby() {
-        let closed = format_code_output("err\tOpen the Remote Control lobby before generating a connection code", true);
-        assert!(closed.unwrap_err().to_string().contains("open the Remote Control lobby"));
+        let closed = format_code_output("err\tOpen the AnyControl lobby before generating a connection code", true);
+        assert!(closed.unwrap_err().to_string().contains("open the AnyControl lobby"));
     }
 
     #[test]

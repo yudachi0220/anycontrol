@@ -386,7 +386,7 @@ fn running_app() -> anyhow::Result<objc2::rc::Retained<objc2_foundation::NSURL>>
     anyhow::ensure!(
         bundle.bundleIdentifier().is_some_and(|id| id.to_string() == BUNDLE_ID)
             && bundle.bundlePath().to_string().ends_with(".app"),
-        "Launch Remote Control.app first"
+        "Launch AnyControl.app first"
     );
     Ok(bundle.bundleURL())
 }

@@ -224,7 +224,7 @@ pub fn open_window(id: iroh::EndpointId, _name: &str) -> Result<()> {
     // hosts the ConPTY and waits while `remote-control shell` attaches to it.
     // Never inherit the caller's stdio (a viewer window's stdout is piped to the lobby for `@status`).
     let wt = std::process::Command::new("wt.exe")
-        .args(["-w", "new", "new-tab", "--title", tr("终端", "Terminal"), "cmd.exe", "/d", "/c", "start", "remote control", "/wait", "/b"])
+        .args(["-w", "new", "new-tab", "--title", tr("终端", "Terminal"), "cmd.exe", "/d", "/c", "start", "AnyControl", "/wait", "/b"])
         .arg(&exe)
         .args(["shell", &id])
         .stdin(Stdio::null())
@@ -235,7 +235,7 @@ pub fn open_window(id: iroh::EndpointId, _name: &str) -> Result<()> {
         return Ok(());
     }
     let conhost = std::process::Command::new("cmd.exe")
-        .args(["/d", "/c", "start", "remote control", "/wait", "/b"])
+        .args(["/d", "/c", "start", "AnyControl", "/wait", "/b"])
         .arg(&exe)
         .args(["shell", &id])
         .stdin(Stdio::null())
