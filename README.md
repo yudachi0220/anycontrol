@@ -16,40 +16,39 @@
 
 ---
 
-## 与上游的差别（本分支定制）
+## 更新日志
 
-| 定制点 | 说明 |
-| --- | --- |
-| 品牌与图标 | 全端换 AnyControl：exe 图标、托盘、通知、标题栏矢量图标、Android 启动图标（靛紫渐变 + 双节点互联标记） |
-| 更新与链接 | 更新源、发行说明、仓库链接全部指向本分支；**切断上游更新提示**（编译期 `RC_CUSTOM_BUILD` / `RC_UPDATE_URL=off`） |
-| 关机 / 重启 | 大厅设备菜单直达：走 term 通道**免远程会话**直发 `shutdown /s|/r`，未连接也能执行 |
-| 隐私屏联动 | 隐私屏开启时「断开后自动锁屏」强制联动；隐私屏会话断开必锁屏（修复主机端跟随存储设置的偏差） |
-| 锁屏自动解锁 | 凭据保存后，连入锁屏主机自动送密码；送密码前过**手机指纹 / 设备密码验证门**；安全页不再放「一键解锁」按钮 |
-| 中转域名化 | 自建中转用域名（如 `rc.casses.top`，Lucky DDNS 维护 A + AAAA），动态公网 IP / IPv6 前缀变化无感 |
-| 安全页精简 | 「发送 Ctrl+Alt+Del」「断开远程连接」移出安全与隐私页（入口仍在别处） |
+### v1.4.0（2026-12-20）
 
-## 继承的上游能力
+- 品牌更名 **AnyControl**，全端新图标（桌面 exe / 托盘 / 通知 / 标题栏，Android 启动图标）；
+- 大厅设备菜单新增**关机 / 重启**：免远程会话直发指令，未连接也可执行；
+- 新增**锁屏自动解锁**：保存凭据后连入锁屏主机自动送密码，发送前经手机指纹 / 设备密码验证；
+- 隐私屏与「断开后自动锁屏」联动修复：隐私屏会话断开必锁屏；
+- 自建中转支持**域名接入**，动态公网 IP 变化无需改配置；
+- 安全与隐私页条目精简；更新源与仓库链接指向本分支，不再提示上游更新。
+
+### v1.3.6（上游基线）
+
+- 引入上游 v1.3.6 作为本分支起点。
+
+## 能力概览
 
 - Windows / macOS / Linux / Android 互控；4K / 144 fps / 4:4:4 串流；
-- 双向文件传输、终端（term / exec / cp）、GUI 自动化（ui tree / click / shot）；
-- 虚拟屏、隐私屏、Xbox 手柄、虚拟键鼠、相对鼠标；
-- 自建中转 `rc-relay`、EasyTier 组网、LAN 发现、免确认设备（auto-accept）；
-- 后台服务：锁屏解锁、Ctrl+Alt+Del（SendSAS）、UAC 弹窗可见。
+- 双向文件传输、终端（term / exec / cp）、GUI 自动化；
+- 虚拟屏、隐私屏、手柄、虚拟键鼠；自建中转、组网、局域网发现；
+- 后台服务支持锁屏解锁、Ctrl+Alt+Del、UAC 弹窗可见。
 
 ## 安装
 
-1. **桌面端**：[Releases](https://github.com/yudachi0220/anycontrol/releases/latest) 下载 `remote-control-*.exe`，双击即用；
-   需要锁屏解锁 / Ctrl+Alt+Del / UAC 可见的话装后台服务：`remote-control.exe install-service`（管理员）。
-2. **Android**：同页下载 `remote-control-*.apk` 安装（覆盖旧版即可，数据保留）。
-3. **自建中转（可选）**：NAS / 服务器上跑 `ghcr.io/peteroooooooo/rc-relay:latest`（host 网络，数据目录可写），路由器转发 7843 TCP/UDP 与 7842 UDP；客户端用 `rcr1…` 中转码添加。
-4. **动态公网 IP**：给中转配 DDNS 域名（Lucky / 路由器 DDNS 均可，A + AAAA 双记录），中转码里用域名 URL；IP 变动由 DDNS 自动刷解析。
+1. **桌面端**：[Releases](https://github.com/yudachi0220/anycontrol/releases/latest) 下载 exe，双击即用；需锁屏解锁 / Ctrl+Alt+Del 等能力时以管理员执行 `remote-control.exe install-service` 安装后台服务。
+2. **Android**：同页下载 apk 安装（覆盖升级保留数据）。
+3. **自建中转（可选）**：运行官方 `rc-relay` 容器并做端口转发，客户端用 `rcr1…` 中转码添加。
 
 ## 更新
 
-- 本分支 [Releases](https://github.com/yudachi0220/anycontrol/releases) 取新包；**所有端（电脑、手机、中转）尽量同版本**，混用旧新可能断连；
-- 本分支不追上游更新：上游新功能需要时手动 merge 上游 tag。
+- 从本分支 [Releases](https://github.com/yudachi0220/anycontrol/releases) 取新包；各端尽量保持同版本；
+- 本分支不追上游更新，需要上游新功能时手动合并上游 tag。
 
 ## 许可与致谢
 
-- 上游 [Peteroooooooo/remote-control](https://github.com/Peteroooooooo/remote-control)，AGPL-3.0，见 [LICENSE](LICENSE)；
-- 本分支全部定制沿用 AGPL-3.0。
+- 上游 [Peteroooooooo/remote-control](https://github.com/Peteroooooooo/remote-control)，AGPL-3.0，见 [LICENSE](LICENSE)；本分支定制沿用 AGPL-3.0。
