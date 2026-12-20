@@ -2463,6 +2463,116 @@ impl Engine {
         }
     }
 
+    /// Fire-and-forget power control: dials the host's terminal ALPN WITHOUT a
+    /// desktop session and runs one `shutdown /s|/r`. The host identifies the
+    /// phone by its endpoint key (empty proof) and, if it is an auto-accept
+    /// device, executes immediately.
+    pub fn send_power(&self, id_hex: &str, shutdown: bool) {
+        const TERM_ALPN: &[u8] = b"rc/term/1";
+        let target: EndpointId = match id_hex.trim().parse() {
+            Ok(v) => v,
+            Err(_) => return,
+        };
+        let inner = self.inner.clone();
+        self.rt.spawn(async move {
+            let ep = match inner.endpoint.lock().unwrap().clone() {
+                Some(e) => e,
+                None => return,
+            };
+            let own_relays = own_map_urls(&inner);
+            let (addrs, relays, lan_fallback) = {
+                let peers = inner.peers.lock().unwrap();
+                let ttl = inner.lan_ttl();
+                let Some(p) = peers.get(&target) else { return };
+                let relays = p.dial_relays(&own_relays);
+                let lan_fallback: Vec<SocketAddr> = if relays.is_empty() {
+                    p.lan_addr_with_ttl(ttl).into_iter().collect()
+                } else {
+                    Vec::new()
+                };
+                (p.candidate_addrs_with_ttl(ttl), relays, lan_fallback)
+            };
+            rc_relay::tls::learn_all(&relays);
+            let cmd = if shutdown { "shutdown /s /t 5" } else { "shutdown /r /t 5" };
+            let outcome = tokio::time::timeout(
+                Duration::from_secs(15),
+                rc_net::net::connect_with_fallback(
+                    &ep,
+                    target,
+                    &addrs,
+                    &relays,
+                    &lan_fallback,
+                    TERM_ALPN,
+                    Duration::from_secs(15),
+                    || None,
+                ),
+            )
+            .await;
+            let conn = match outcome {
+                Ok(o) => match o.result {
+                    rc_net::net::DialResult::Connected(c) => c,
+                    _ => {
+                        tracing::warn!("power: dial to {} failed", target.fmt_short());
+                        return;
+                    }
+                },
+                Err(_) => {
+                    tracing::warn!("power: dial to {} timed out", target.fmt_short());
+                    return;
+                }
+            };
+            let Ok((mut send, mut recv)) = conn.open_bi().await else { return };
+            let mut payload: Vec<u8> = Vec::new();
+            payload.extend_from_slice(&0u32.to_be_bytes()); // proof: empty (identified by endpoint key)
+            payload.push(2u8); // What::Exec
+            payload.extend_from_slice(&0u16.to_be_bytes()); // cols
+            payload.extend_from_slice(&0u16.to_be_bytes()); // rows
+            payload.extend_from_slice(&(cmd.len() as u32).to_be_bytes());
+            payload.extend_from_slice(cmd.as_bytes());
+            payload.extend_from_slice(&0u32.to_be_bytes()); // cwd: empty
+            let mut frame: Vec<u8> = vec![1u8]; // OPEN
+            frame.extend_from_slice(&(payload.len() as u32).to_be_bytes());
+            frame.extend_from_slice(&payload);
+            if send.write_all(&frame).await.is_err() {
+                return;
+            }
+            // Best effort: drain host frames until a terminal one or EOF.
+            let _ = tokio::time::timeout(Duration::from_secs(20), async {
+                loop {
+                    let mut head = [0u8; 5];
+                    match recv.read_exact(&mut head).await {
+                        Ok(()) => {}
+                        Err(iroh::endpoint::ReadExactError::FinishedEarly(0)) => break,
+                        Err(_) => break,
+                    }
+                    let len = u32::from_be_bytes([head[1], head[2], head[3], head[4]]) as usize;
+                    if len > (1 << 20) {
+                        break;
+                    }
+                    let mut buf = vec![0u8; len];
+                    if recv.read_exact(&mut buf).await.is_err() {
+                        break;
+                    }
+                    if matches!(head[0], 22u8 | 34u8 | 35u8) {
+                        break;
+                    }
+                }
+            })
+            .await;
+            let _ = send.finish();
+            let _ = recv.stop(0u32.into());
+            conn.close(0u32.into(), b"done");
+        });
+    }
+
+    /// Asks the host's background service to send Ctrl+Alt+Del (SAS), the
+    /// reliable way on the Winlogon lock screen and UAC secure desktops.
+    pub fn send_sas(&self) {
+        if let Some(s) = self.inner.session.lock().unwrap().as_ref() {
+            s.send(Msg::SendSas);
+        }
+    }
+
     pub fn send_wheel(&self, delta: i16, horizontal: bool) {
         if let Some(s) = self.inner.session.lock().unwrap().as_ref() {
             s.send_input(Msg::Wheel { delta, horizontal });

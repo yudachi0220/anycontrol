@@ -1279,7 +1279,7 @@ impl PrivacyController {
     /// - `grace > 0`: wait `grace` for reconnect before locking and restoring
     ///   physical displays (`TIMEOUT_RECONNECT_GRACE` after QUIC idle timeout,
     ///   `RECONNECT_GRACE` for other unexpected drops / route switches).
-    pub fn on_peer_disconnected(&self, peer_id: &str, grace: Duration) {
+    pub fn on_peer_disconnected(&self, peer_id: &str, grace: Duration, lock: bool) {
         let epoch = {
             let _op = self.inner.op_lock.lock().unwrap();
             let owns_privacy = self.inner.state.lock().unwrap().as_ref().is_some_and(|a| a.owner_peer_id == peer_id);
@@ -1294,7 +1294,7 @@ impl PrivacyController {
                 if ctrl.inner.grace_gen.load(Ordering::SeqCst) != epoch { return; }
                 thread::sleep(Duration::from_millis(200));
             }
-            ctrl.finish_disconnect(epoch, &owner);
+            ctrl.finish_disconnect(epoch, &owner, lock);
         });
     }
 
@@ -1307,9 +1307,9 @@ impl PrivacyController {
             && !crate::host::peer_has_primary(owner)).then_some(op)
     }
 
-    fn finish_disconnect(&self, epoch: u64, owner: &str) {
+    fn finish_disconnect(&self, epoch: u64, owner: &str, lock: bool) {
         let Some(_op) = self.current_disconnect(epoch, owner) else { return; };
-        if let Err(e) = self.disable_locked(true) {
+        if let Err(e) = self.disable_locked(lock) {
             log!("privacy: disconnect restore failed: {e:#}");
         }
     }

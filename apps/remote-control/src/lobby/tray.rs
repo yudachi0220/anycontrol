@@ -282,7 +282,7 @@ fn icon_data(hwnd: HWND) -> NOTIFYICONDATAW {
             nid.hIcon = HICON(icon.0);
         }
     }
-    let tip: Vec<u16> = "Remote Control".encode_utf16().collect();
+    let tip: Vec<u16> = crate::release::APP_NAME.encode_utf16().collect();
     nid.szTip[..tip.len()].copy_from_slice(&tip);
     nid
 }
@@ -330,11 +330,13 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
     match msg {
         WM_TRAY_HINT if tray_visible() && !TOLD.swap(true, Ordering::SeqCst) => notify(
             hwnd,
-            crate::i18n::tr("Remote Control 还在运行", "Remote Control is still running"),
+            crate::i18n::tr("AnyControl 还在运行", "AnyControl is still running"),
             crate::i18n::tr("点这里的图标打开窗口，右键可以退出", "Click this icon to open the window, or right-click to quit"),
         ),
         WM_TRAY_TEXT if tray_visible() => notify(
-            hwnd, "Remote Control", crate::i18n::tr("收到新文字，点击查看", "New text received. Click to view."),
+            hwnd,
+            crate::release::APP_NAME,
+            crate::i18n::tr("收到新文字，点击查看", "New text received. Click to view."),
         ),
         WM_TRAY => match (lp.0 & 0xffff) as u32 {
             WM_LBUTTONUP | NIN_BALLOONUSERCLICK if tray_visible() => show(),

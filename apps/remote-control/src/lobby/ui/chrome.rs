@@ -510,42 +510,33 @@ pub(super) fn chrome_fill_convex(p: &egui::Painter, points: &[Pos2], color_at: i
     p.add(mesh);
 }
 
-/// The app's icon (`appIconSvg` in the demo), 16 points square at `at`.
+/// The app's icon: rounded-square indigo→violet gradient carrying the white
+/// two-node link mark (the fork's brand, option C), 16 points square at `at`.
 pub(super) fn chrome_app_icon(p: &egui::Painter, at: Pos2) {
     use egui::epaint::{CornerRadiusF32, tessellator::path::rounded_rectangle};
     let r = |x: f32, y: f32, w: f32, h: f32| Rect::from_min_size(at + vec2(x, y), vec2(w, h));
     let mut pts = Vec::new();
-    let back = r(5.0, 1.0, 10.0, 8.5);
-    rounded_rectangle(&mut pts, back, CornerRadiusF32::same(1.6));
-    let (ba, bb) = (hex(0xb5d2f2), hex(0x7da6d8));
-    chrome_fill_convex(p, &pts, |q| {
-        let t = (((q.x - back.left()) / back.width() + (q.y - back.top()) / back.height()) / 2.0).clamp(0.0, 1.0);
-        ba.lerp_to_gamma(bb, t)
-    });
-    p.rect_filled(r(6.0, 3.5, 8.0, 4.8), 0.7, Color32::from_white_alpha(97));
-
-    let body = r(0.5, 5.0, 11.5, 10.0);
-    pts.clear();
-    rounded_rectangle(&mut pts, body, CornerRadiusF32::same(1.8));
-    let (a, b) = (hex(0x4c76ad), hex(0x2e5180));
+    let body = r(0.5, 0.5, 15.0, 15.0);
+    rounded_rectangle(&mut pts, body, CornerRadiusF32::same(3.4));
+    let (a, b) = (hex(0x4f46e5), hex(0x9333ea));
     chrome_fill_convex(p, &pts, |q| {
         let t = (((q.x - body.left()) / body.width() + (q.y - body.top()) / body.height()) / 2.0).clamp(0.0, 1.0);
         a.lerp_to_gamma(b, t)
     });
-    p.rect_filled(r(2.0, 6.1, 2.2, 1.0), 0.5, hex(0x9ec8f7));
-    p.rect_filled(r(1.7, 8.0, 9.1, 5.8), 0.8, hex(0x1f375b).gamma_multiply(0.78));
-
-    // The pixel pointer: outline, white fill, and cool shade pixel.
-    for (x, y, w) in [
-        (10, 8, 1), (10, 9, 2), (10, 10, 1), (12, 10, 1), (10, 11, 1), (13, 11, 1), (10, 12, 1), (15, 12, 1),
-        (10, 13, 1), (12, 13, 1), (14, 13, 2), (10, 14, 2), (13, 14, 1), (15, 14, 1), (14, 15, 2),
-    ] {
-        p.rect_filled(r(x as f32, y as f32, w as f32, 1.0), 0.0, hex(0x1a2f4e));
-    }
-    for (x, y, w) in [(11, 10, 1), (11, 11, 2), (11, 12, 2), (11, 13, 1), (13, 13, 1), (14, 14, 1)] {
-        p.rect_filled(r(x as f32, y as f32, w as f32, 1.0), 0.0, Color32::WHITE);
-    }
-    p.rect_filled(r(13.0, 12.0, 2.0, 1.0), 0.0, hex(0xc6def8));
+    // White link mark: two nodes joined by a bar.
+    let white = Color32::WHITE;
+    let c1 = at + vec2(5.6, 10.4);
+    let c2 = at + vec2(10.4, 5.6);
+    let dir = (c2 - c1).normalized();
+    let nor = vec2(-dir.y, dir.x);
+    let hw = 1.1;
+    p.add(egui::epaint::PathShape::convex_polygon(
+        vec![c1 + nor * hw, c2 + nor * hw, c2 - nor * hw, c1 - nor * hw],
+        white,
+        egui::Stroke::NONE,
+    ));
+    p.circle_filled(c1, 2.3, white);
+    p.circle_filled(c2, 2.3, white);
 }
 
 /// The title bar (`#win .titlebar`): the app's icon and name on the left,
@@ -569,7 +560,7 @@ pub(super) fn chrome_titlebar(ui: &mut egui::Ui) {
         p.text(
             pos2(bar.left() + 109.0, bar.center().y),
             Align2::LEFT_CENTER,
-            "Remote Control",
+            crate::release::APP_NAME,
             FontId::new(12.0, FontFamily::Name(CHROME_LATIN.into())),
             pal().text2,
         );
@@ -581,7 +572,7 @@ pub(super) fn chrome_titlebar(ui: &mut egui::Ui) {
     p.text(
         pos2(bar.left() + 39.0, bar.center().y),
         Align2::LEFT_CENTER,
-        "Remote Control",
+        crate::release::APP_NAME,
         FontId::new(12.0, FontFamily::Name(CHROME_LATIN.into())),
         pal().text2,
     );

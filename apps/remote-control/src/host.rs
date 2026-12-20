@@ -490,7 +490,10 @@ pub async fn session(
         let Some(lock_on_disconnect) = disconnect else { return };
         if peer_has_desktop(&peer_id) { return; }
         if privacy.is_active() {
-            privacy.on_peer_disconnected(&peer_id, disconnect_grace);
+            // Privacy screen implies lock-on-disconnect (the phone UI forces the
+            // toggle on while it is active); the stored preference only gates
+            // the non-privacy path below.
+            privacy.on_peer_disconnected(&peer_id, disconnect_grace, true);
         } else if allow_privacy && lock_on_disconnect {
             privacy.lock_on_disconnect(&peer_id, disconnect_grace);
         }

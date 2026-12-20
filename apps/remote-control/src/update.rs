@@ -12,7 +12,7 @@ use rc_ident::{PublicKey, Signature};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-pub use crate::release::{APP_VERSION, GITHUB_URL, manifest_urls};
+pub use crate::release::{APP_VERSION, CUSTOM_BUILD, GITHUB_URL, manifest_urls};
 
 const UPDATE_PUBLIC_KEY_HEX: &str = "9690e91c5328bd0ab4199ade23d4db93a66d37c9fc83a8baeb5efee017841686";
 
@@ -208,6 +208,9 @@ fn select_newest_manifest(manifests: Vec<Manifest>) -> Option<Manifest> {
 }
 
 pub async fn check() -> Result<CheckResult> {
+    if CUSTOM_BUILD {
+        return Ok(CheckResult::UpToDate { current: APP_VERSION.to_string() });
+    }
     let manifest = latest_manifest(manifest_urls()).await?;
     if is_newer(&manifest.version, APP_VERSION) {
         Ok(CheckResult::Available(manifest))
@@ -217,6 +220,9 @@ pub async fn check() -> Result<CheckResult> {
 }
 
 pub async fn ensure_controller_current() -> Result<()> {
+    if CUSTOM_BUILD {
+        return Ok(());
+    }
     let latest = latest_manifest(crate::release::manifest_urls_for("latest.json"))
         .await
         .context(crate::i18n::tr(

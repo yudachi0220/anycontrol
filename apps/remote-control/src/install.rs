@@ -848,7 +848,7 @@ pub fn install(allow: &[EndpointId], user_key: Option<&Path>, lobby: Option<u32>
 
     let info = ServiceInfo {
         name: SERVICE_NAME.into(),
-        display_name: "remote-control host".into(),
+        display_name: "AnyControl host".into(),
         service_type: ServiceType::OWN_PROCESS,
         start_type: ServiceStartType::AutoStart,
         error_control: ServiceErrorControl::Normal,

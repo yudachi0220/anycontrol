@@ -65,6 +65,8 @@ import androidx.compose.material.icons.rounded.AttachFile
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.CircularProgressIndicator
@@ -150,6 +152,7 @@ fun DevicesScreen(
     onForgetDevice: (DeviceItem) -> Unit,
     onRenameDevice: (DeviceItem, String) -> Unit,
     onRetryDevice: (DeviceItem) -> Unit,
+    onPowerDevice: (DeviceItem, Boolean) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val c = RcThemeColors.current
@@ -486,6 +489,7 @@ fun DevicesScreen(
                                 onRetryDevice = onRetryDevice,
                                 onSendFiles = sendFiles,
                                 onSendText = sendText,
+                                onPowerDevice = onPowerDevice,
                             )
                         } else if (devices.isEmpty() && state.initError == null) {
                             item(key = "empty_scanning") {
@@ -549,6 +553,7 @@ fun DevicesScreen(
                                 onRetryDevice = onRetryDevice,
                                 onSendFiles = sendFiles,
                                 onSendText = sendText,
+                                onPowerDevice = onPowerDevice,
                             )
                         }
 
@@ -1050,6 +1055,7 @@ private fun LazyListScope.deviceGroupItems(
     onRetryDevice: (DeviceItem) -> Unit,
     onSendFiles: (DeviceItem) -> Unit,
     onSendText: (DeviceItem) -> Unit,
+    onPowerDevice: (DeviceItem, Boolean) -> Unit,
 ) {
     if (isWide) {
         item(key = "${groupKey}_header") {
@@ -1093,6 +1099,8 @@ private fun LazyListScope.deviceGroupItems(
                                 onRetry = { onRetryDevice(device) },
                                 onSendFiles = { onSendFiles(device) },
                                 onSendText = { onSendText(device) },
+                                onPowerShutdown = { onPowerDevice(device, true) },
+                                onPowerRestart = { onPowerDevice(device, false) },
                             )
                         }
                     }
@@ -1133,6 +1141,8 @@ private fun LazyListScope.deviceGroupItems(
                                 onRetry = { onRetryDevice(device) },
                                 onSendFiles = { onSendFiles(device) },
                                 onSendText = { onSendText(device) },
+                                onPowerShutdown = { onPowerDevice(device, true) },
+                                onPowerRestart = { onPowerDevice(device, false) },
                             )
                         }
                         if (idx < devices.lastIndex) {
@@ -1164,6 +1174,8 @@ private fun DeviceRow(
     onRetry: () -> Unit,
     onSendFiles: () -> Unit,
     onSendText: () -> Unit,
+    onPowerShutdown: () -> Unit,
+    onPowerRestart: () -> Unit,
 ) {
     val c = RcThemeColors.current
     val s = RcL10n.current
@@ -1381,6 +1393,8 @@ private fun DeviceRow(
                         onForget = onForget,
                         onSendFiles = onSendFiles,
                         onSendText = onSendText,
+                        onPowerShutdown = onPowerShutdown,
+                        onPowerRestart = onPowerRestart,
                     )
                 }
             }
@@ -1408,6 +1422,8 @@ private fun DeviceRow(
                         onForget = onForget,
                         onSendFiles = onSendFiles,
                         onSendText = onSendText,
+                        onPowerShutdown = onPowerShutdown,
+                        onPowerRestart = onPowerRestart,
                     )
                 }
             }
@@ -1528,6 +1544,8 @@ private fun DeviceMenuAnchor(
     onForget: () -> Unit,
     onSendFiles: () -> Unit,
     onSendText: () -> Unit,
+    onPowerShutdown: () -> Unit,
+    onPowerRestart: () -> Unit,
 ) {
     val c = RcThemeColors.current
     val s = RcL10n.current
@@ -1599,6 +1617,19 @@ private fun DeviceMenuAnchor(
                             }
                         }
                         HairlineDivider(modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            SendTile(if (s.isEn) "Shut Down" else "关机", Icons.Rounded.PowerSettingsNew) {
+                                onExpandedChange(false)
+                                onPowerShutdown()
+                            }
+                            SendTile(if (s.isEn) "Restart" else "重启", Icons.Rounded.RestartAlt) {
+                                onExpandedChange(false)
+                                onPowerRestart()
+                            }
+                        }
                     }
                     PopoverMenuItem(
                         label = s.menuRename,

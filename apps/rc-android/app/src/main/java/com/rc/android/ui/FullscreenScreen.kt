@@ -1937,15 +1937,12 @@ fun FullscreenScreen(
                     }
                 } else {
                     {
-                        onSendKey(Scan.CTRL, true)
-                        onSendKey(Scan.ALT, true)
-                        onSendKey(Scan.DELETE, true)
-                        onSendKey(Scan.DELETE, false)
-                        onSendKey(Scan.ALT, false)
-                        onSendKey(Scan.CTRL, false)
+                        vm.sendSas()
                         onShowToast(s.fsSentCtrlAltDel)
                     }
                 },
+                onHostShutdown = { vm.hostPower(true) },
+                onHostRestart = { vm.hostPower(false) },
                 onDisconnect = {
                     onMenuExpandedChange(false)
                     onDisconnect()

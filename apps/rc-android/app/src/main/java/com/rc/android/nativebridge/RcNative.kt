@@ -115,6 +115,8 @@ object RcNative {
     external fun nativeSetAutoPrivacy(idHex: String, sessionToken: Long, on: Boolean)
     external fun nativeSetLockOnDisconnect(idHex: String, sessionToken: Long, on: Boolean)
     external fun nativeSendLockOnDisconnect(idHex: String, sessionToken: Long, on: Boolean)
+    external fun nativeSendPower(idHex: String, shutdown: Boolean)
+    external fun nativeSendSas()
     const val WIN_WATCH_OFF = 0
     const val WIN_WATCH_LIST = 1
     const val WIN_WATCH_FULL = 2

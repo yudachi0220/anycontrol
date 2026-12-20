@@ -4,3 +4,12 @@ rustflags = ["-C", "target-feature=+crt-static"]
 [target.aarch64-linux-android]
 # API 29 needs the Android-specific RELR tags.
 rustflags = ["-C", "link-arg=-Wl,--pack-dyn-relocs=relr,--use-android-relr-tags", "-C", "link-arg=-Wl,--icf=safe"]
+
+[source.crates-io]
+replace-with = "rsproxy-sparse"
+
+[source.rsproxy-sparse]
+registry = "sparse+https://rsproxy.cn/index/"
+
+[net]
+git-fetch-with-cli = true

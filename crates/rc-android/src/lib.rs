@@ -1434,6 +1434,28 @@ pub extern "system" fn Java_com_rc_android_nativebridge_RcNative_nativeSendLockO
 }
 
 #[unsafe(no_mangle)]
+pub extern "system" fn Java_com_rc_android_nativebridge_RcNative_nativeSendPower(
+    mut env: JNIEnv<'_>,
+    _cls: JClass<'_>,
+    id_hex: JString<'_>,
+    shutdown: jboolean,
+) {
+    if let Some(eng) = get_engine() {
+        eng.send_power(&jstr(&mut env, id_hex), shutdown != 0);
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_rc_android_nativebridge_RcNative_nativeSendSas(
+    _env: JNIEnv<'_>,
+    _cls: JClass<'_>,
+) {
+    if let Some(eng) = get_engine() {
+        eng.send_sas();
+    }
+}
+
+#[unsafe(no_mangle)]
 pub extern "system" fn Java_com_rc_android_nativebridge_RcNative_nativeSendWheel(
     _env: JNIEnv<'_>,
     _cls: JClass<'_>,

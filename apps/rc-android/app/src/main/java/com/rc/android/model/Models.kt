@@ -569,6 +569,7 @@ data class RcUiState(
     val remoteLocked: Boolean = false,
     val remoteCanUnlock: Boolean = false,
     val unlockVaultMeta: Map<String, com.rc.android.state.UnlockVaultMeta> = emptyMap(),
+    val unlockGate: com.rc.android.model.UnlockGate? = null,
     val vdisplayPref: VdisplayPref = VdisplayPref(),
     val sessionMonitorDpi: Map<String, Int> = emptyMap(),
     val phoneSpec: PhoneDisplaySpec = PhoneDisplaySpec(),

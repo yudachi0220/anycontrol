@@ -1431,7 +1431,7 @@ impl App {
             }
             self.toast(Tone::Ok, tr("已复制同一枚文字连接码（未重复生成）", "Copied the exact same text code"));
         } else if act_copy_img {
-            let caption = tr("Remote Control · 扫码连接", "Remote Control · Scan to Connect");
+            let caption = tr("AnyControl · 扫码连接", "AnyControl · Scan to Connect");
             let img = matrix.to_share_image(caption);
             match crate::clipboard::copy_image(self.hwnd, &img) {
                 Ok(()) => {
@@ -2197,6 +2197,26 @@ impl App {
                 self.toast(Tone::Err, msg);
             }
         }
+        // Fire-and-forget power control: same term-channel path the phone app's
+        // lobby menu uses; no session needed, the host runs `shutdown` at once.
+        if can_term && online {
+            let (shut_cmd, rest_cmd) = match d.platform {
+                rc_proto::proto::PLATFORM_WINDOWS => ("shutdown /s /t 5", "shutdown /r /t 5"),
+                rc_proto::proto::PLATFORM_LINUX => ("shutdown -h now", "shutdown -r now"),
+                _ => ("", ""),
+            };
+            if !shut_cmd.is_empty() {
+                if menu_item(ui, Some(ic::POWER), tr("关机", "Shut Down"), None, false, false).clicked() {
+                    ui.close();
+                    self.send_power(d.name.clone(), shut_cmd);
+                }
+                if menu_item(ui, Some(ic::POWER), tr("重启", "Restart"), None, false, false).clicked() {
+                    ui.close();
+                    self.send_power(d.name.clone(), rest_cmd);
+                }
+                menu_sep(ui);
+            }
+        }
         if can_term && d.listed {
             let upd_sub = if d.version.is_empty() {
                 None
@@ -2268,6 +2288,37 @@ impl App {
             let there = matches!(d.status, Status::Online { .. } | Status::Unreachable);
             self.confirm = Some(Confirm { id: d.id, name: d.name.clone(), there });
         }
+    }
+
+    /// Fire-and-forget power command over the term channel: dials the device,
+    /// runs one `shutdown` with detach so the stream returns at once.
+    fn send_power(&mut self, name: String, cmd: &'static str) {
+        let en = is_en();
+        let toast_name = name.clone();
+        let spawned = std::thread::Builder::new()
+            .name("power-cmd".into())
+            .spawn(move || {
+                let mut opts = crate::term::ExecCliOpts::default();
+                opts.timeout_secs = 30;
+                opts.detach = true;
+                if let Err(e) = crate::term::exec_with_opts(&name, cmd, opts) {
+                    let msg = if en {
+                        format!("power command failed: {e:#}")
+                    } else {
+                        format!("关机/重启指令失败：{e:#}")
+                    };
+                    crate::log!("{msg}");
+                }
+            })
+            .is_ok();
+        let msg = if !spawned {
+            if en { "Could not send the power command".to_string() } else { "关机/重启指令发送失败".to_string() }
+        } else if en {
+            format!("Sent the power command to \"{toast_name}\"")
+        } else {
+            format!("已向「{toast_name}」发送关机/重启指令")
+        };
+        self.toast(Tone::Ok, msg);
     }
 
     /// 删除 asks first (`.veil` and `.dialog`): the window dims, and the

@@ -1376,6 +1376,42 @@ class RcViewModel : ViewModel(), NativeCallback {
         screenHeightPx: Int,
         screenHz: Int = 60,
     ) {
+        // power-from-lobby: remember the pending power command; it is sent
+        // once the session reaches Connected (see onSessionState).
+        connectToDeviceInternal(device, screenWidthPx, screenHeightPx, screenHz)
+    }
+
+    private var pendingPowerDev: String? = null
+    private var pendingPowerShutdown = false
+
+    /** Lobby power control: connect to the host, send shutdown/restart once connected. */
+    fun powerDevice(device: DeviceItem, shutdown: Boolean, screenWidthPx: Int, screenHeightPx: Int, screenHz: Int = 60) {
+        pendingPowerDev = device.id
+        pendingPowerShutdown = shutdown
+        connectToDeviceInternal(device, screenWidthPx, screenHeightPx, screenHz)
+    }
+
+    /** Fire-and-forget power control over the term channel: no session needed. */
+    fun sendPowerNow(idHex: String, shutdown: Boolean) {
+        RcNative.nativeSendPower(idHex, shutdown)
+        val en = _ui.value.appLanguage == com.rc.android.model.AppLanguage.En
+        showToast(
+            if (en) "Sent ${if (shutdown) "shutdown" else "restart"} command to host"
+            else "已向主机发送${if (shutdown) "关机" else "重启"}指令",
+        )
+    }
+
+    /** Ctrl+Alt+Del via the host service's SendSAS (works on lock screen). */
+    fun sendSas() {
+        RcNative.nativeSendSas()
+    }
+
+    private fun connectToDeviceInternal(
+        device: DeviceItem,
+        screenWidthPx: Int,
+        screenHeightPx: Int,
+        screenHz: Int,
+    ) {
         autoUnlockSent = false
         val gen = beginSessionGeneration()
         clipboardSync?.session(null)
@@ -2311,6 +2347,30 @@ class RcViewModel : ViewModel(), NativeCallback {
         }
     }
 
+    /**
+     * Power control for Windows hosts: sends a `Win+R` -> `shutdown /s|/r /t 0` ->
+     * Enter keystroke sequence over the session input channel.
+     */
+    fun hostPower(shutdown: Boolean) {
+        val en = _ui.value.appLanguage == com.rc.android.model.AppLanguage.En
+        val cmd = if (shutdown) "shutdown /s /t 0" else "shutdown /r /t 0"
+        sessionCtrlExecutor.execute {
+            RcNative.nativeSendKey(0xE05B, true) // LWin (extended)
+            RcNative.nativeSendKey(0x13, true) // R
+            RcNative.nativeSendKey(0x13, false)
+            RcNative.nativeSendKey(0xE05B, false)
+            Thread.sleep(400)
+            RcNative.nativeSendText(cmd)
+            Thread.sleep(200)
+            RcNative.nativeSendKey(0x1C, true) // Enter
+            RcNative.nativeSendKey(0x1C, false)
+        }
+        showToast(
+            if (en) "Sent ${if (shutdown) "shutdown" else "restart"} command to host"
+            else "已向主机发送${if (shutdown) "关机" else "重启"}指令",
+        )
+    }
+
     fun sendKey(scan: Int, down: Boolean) {
         RcNative.nativeSendKey(scan, down)
     }
@@ -2466,6 +2526,11 @@ class RcViewModel : ViewModel(), NativeCallback {
         if (phase == SessionPhase.Connected) {
             syncHostQuality()
             syncWatchWindows()
+            val pp = pendingPowerDev
+            if (pp != null) {
+                pendingPowerDev = null
+                hostPower(pendingPowerShutdown)
+            }
         } else {
             audioPlayer.stopAndRelease()
         }
@@ -2881,13 +2946,28 @@ class RcViewModel : ViewModel(), NativeCallback {
             val (secret, meta) = entry
             if (meta.auto) {
                 autoUnlockSent = true
-                sessionCtrlExecutor.execute {
-                    if (sessionGen.get() == sessionToken) {
-                        RcNative.nativeSendUnlock(secret, meta.isPin, true)
-                    }
-                }
+                // Gate the saved credential behind a phone-side biometric /
+                // device-credential prompt (see UnlockGate + MainActivity).
+                _ui.update { it.copy(unlockGate = com.rc.android.model.UnlockGate(devId, secret, meta.isPin)) }
             }
         }
+    }
+
+    /** Phone-side verification passed: send the saved unlock credential. */
+    fun confirmUnlockGate() {
+        val gate = _ui.value.unlockGate ?: return
+        _ui.update { it.copy(unlockGate = null) }
+        sessionCtrlExecutor.execute {
+            RcNative.nativeSendUnlock(gate.secret, gate.isPin, true)
+        }
+    }
+
+    /** User dismissed the verification prompt: do not send. */
+    fun cancelUnlockGate() {
+        if (_ui.value.unlockGate == null) return
+        _ui.update { it.copy(unlockGate = null) }
+        val en = _ui.value.appLanguage == com.rc.android.model.AppLanguage.En
+        showToast(if (en) "Unlock verification cancelled" else "已取消解锁验证")
     }
 
     override fun onUnlockResult(sessionToken: Long, ok: Boolean, reason: Int) {

@@ -37,6 +37,7 @@ fn main() {
     }
     println!("cargo:rerun-if-changed=assets/icon.ico");
     println!("cargo:rerun-if-env-changed=RC_BUILD_VERSION");
+    println!("cargo:rerun-if-env-changed=RC_CUSTOM_BUILD");
     let version = std::env::var("RC_BUILD_VERSION")
         .ok()
         .map(|s| s.trim().trim_start_matches('v').to_string())

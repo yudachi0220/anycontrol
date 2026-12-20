@@ -26,6 +26,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.fragment.app.FragmentActivity
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalAnimationApi
@@ -106,7 +109,7 @@ import com.rc.android.ui.SettingsScreen
 import com.rc.android.ui.liquidPress
 import com.rc.android.ui.resolveRcStrings
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     private val vm: RcViewModel by viewModels()
     private val gameMouse by lazy { GameMouseCapture(vm) }
     private var localEscapeDownTime = -1L
@@ -278,6 +281,37 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            val unlockGate = state.unlockGate
+            LaunchedEffect(unlockGate) {
+                val gate = unlockGate ?: return@LaunchedEffect
+                val en = state.appLanguage == com.rc.android.model.AppLanguage.En
+                val prompt = BiometricPrompt(
+                    this@MainActivity,
+                    androidx.core.content.ContextCompat.getMainExecutor(this@MainActivity),
+                    object : BiometricPrompt.AuthenticationCallback() {
+                        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                            vm.confirmUnlockGate()
+                        }
+
+                        override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                            vm.cancelUnlockGate()
+                        }
+                    },
+                )
+                val info = BiometricPrompt.PromptInfo.Builder()
+                    .setTitle(if (en) "Unlock remote PC" else "解锁远程电脑")
+                    .setSubtitle(
+                        if (en) "Verify with fingerprint or device password to send the saved credential"
+                        else "用指纹或设备密码验证后自动发送已存凭据",
+                    )
+                    .setAllowedAuthenticators(
+                        BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                            BiometricManager.Authenticators.DEVICE_CREDENTIAL,
+                    )
+                    .build()
+                prompt.authenticate(info)
+            }
+
             LaunchedEffect(state.layer, state.sessionPhase, config.orientation, config.smallestScreenWidthDp, isDark, qrScannerOpen) {
                 applySystemBars(state.layer, isDark || qrScannerOpen)
                 if (state.layer != AppLayer.Fullscreen) {
@@ -400,6 +434,9 @@ class MainActivity : ComponentActivity() {
                                     onRetryDevice = {
                                         vm.retryDevice(it.id)
                                         vm.showToast(strings.toastRechecking)
+                                    },
+                                    onPowerDevice = { dev, shutdown ->
+                                        vm.sendPowerNow(dev.id, shutdown)
                                     },
                                 )
                                 settingsTransition.AnimatedVisibility(

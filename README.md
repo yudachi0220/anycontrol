@@ -1,16 +1,17 @@
 <div align="center">
-  <img src="apps/remote-control/assets/icon.svg" width="84" alt="Remote Control" />
-  <h1>Remote Control</h1>
+  <img src="apps/remote-control/assets/icon.svg" width="84" alt="AnyControl" />
+  <h1>AnyControl</h1>
   <p><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
   <p>
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20macOS%2013%2B%20(Beta)%20%7C%20Linux%20(Beta)%20%7C%20Android%2010%2B%20%7C%20iOS%2016%2B%20(Beta)-475569?style=flat-square" alt="Platform" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-64748b?style=flat-square" alt="License" /></a>
   </p>
   <p><strong>开源、免账号的跨平台远程桌面、终端与 AI Agent 控制工具</strong></p>
+  <p>个人维护分支（fork of <a href="https://github.com/Peteroooooooo/remote-control">Peteroooooooo/remote-control</a>），品牌名 AnyControl：自托管更新源、自定义图标与品牌、关机/重启免连接指令、指纹门自动解锁等定制。</p>
   <p>基于 Rust & iroh · Windows / macOS / Linux 三端互控 · 4K / 144 fps / 4:4:4 · 双向文件传输<br />虚拟屏 / 隐私屏 / Xbox 手柄 / 虚拟键鼠 · 支持自建中转</p>
   <p>
-    <a href="https://github.com/Peteroooooooo/remote-control/releases/latest"><strong>下载最新版 (GitHub)</strong></a> ·
-    <a href="https://cnb.cool/peteroooooooo/remote-control/-/releases"><strong>国内镜像 (CNB)</strong></a>
+    <a href="https://github.com/yudachi0220/remote-control/releases/latest"><strong>下载最新版 (本分支 Releases)</strong></a> ·
+    <a href="https://github.com/Peteroooooooo/remote-control/releases/latest"><strong>上游原版 (CNB/GitHub)</strong></a>
   </p>
   <p>
     <a href="https://peteroooooooo.github.io/remote-control/?lang=zh"><strong>在线预览 →</strong></a>

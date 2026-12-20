@@ -42,7 +42,8 @@ val appVersionCode = appVersionName.substringBefore('-').split('.')
 
 // Where the app looks for the shared release manifest `latest.json` (comma-separated, tried in
 // order; the PC updater reads the same files). RC_UPDATE_URL overrides it for local tests.
-val updateManifestUrls = System.getenv("RC_UPDATE_URL")?.trim()?.takeIf { it.isNotEmpty() }
+val rcUpdateEnv = System.getenv("RC_UPDATE_URL")?.trim()
+val updateManifestUrls = if (rcUpdateEnv == "off") "" else rcUpdateEnv?.takeIf { it.isNotEmpty() }
     ?: listOf(
         "https://cnb.cool/peteroooooooo/remote-control/-/releases/download/latest/latest.json",
         "https://github.com/Peteroooooooo/remote-control/releases/latest/download/latest.json",
@@ -157,6 +158,8 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:$cameraXVersion")
     implementation("androidx.camera:camera-view:$cameraXVersion")
     implementation("io.github.zxing-cpp:android:2.3.0")
+    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.fragment:fragment-ktx:1.8.5")
 
     testImplementation("junit:junit:4.13.2")
 }
