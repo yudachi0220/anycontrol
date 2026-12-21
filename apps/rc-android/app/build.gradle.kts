@@ -48,8 +48,8 @@ val appVersionCode = System.getenv("RC_VERSION_CODE")?.trim()?.toIntOrNull()?.ta
 val rcUpdateEnv = System.getenv("RC_UPDATE_URL")?.trim()
 val updateManifestUrls = if (rcUpdateEnv == "off") "" else rcUpdateEnv?.takeIf { it.isNotEmpty() }
     ?: listOf(
-        "https://cnb.cool/peteroooooooo/remote-control/-/releases/download/latest/latest.json",
-        "https://github.com/Peteroooooooo/remote-control/releases/latest/download/latest.json",
+        "https://cnb.cool/yudachi0220/anycontrol/-/releases/download/latest/latest-android.json",
+        "https://github.com/yudachi0220/anycontrol/releases/latest/download/latest-android.json",
     ).joinToString(",")
 
 android {
