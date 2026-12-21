@@ -640,7 +640,7 @@ mod tests {
 
     #[tokio::test]
     async fn four_urls_fit_until_the_pinned_url_exceeds_255_bytes() {
-        use rc_ident::relay_code::RelayCode;
+        use anycontrol_ident::relay_code::RelayCode;
 
         let dir = std::env::temp_dir().join(format!("rc-relay-pin-length-{}", std::process::id()));
         let c = Config { state_dir: dir, ..Config::default() };

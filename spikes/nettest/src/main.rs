@@ -11,7 +11,7 @@ use iroh::{
     Endpoint, EndpointAddr, EndpointId, RelayMode, RelayUrl, SecretKey, TransportAddr,
     endpoint::{Connection, QuicTransportConfig, presets},
 };
-use rc_stream::{
+use anycontrol_stream::{
     fec::Assembler,
     wire::{Ack, T_SHARD},
 };

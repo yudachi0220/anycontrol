@@ -10,7 +10,7 @@ use anyhow::{Context, Result, anyhow};
 use clap::{Parser, Subcommand};
 use iroh_base::SecretKey;
 use iroh_relay::tls::CaTlsConfig;
-use rc_ident::relay_code::RelayCode;
+use anycontrol_ident::relay_code::RelayCode;
 use rustls::pki_types::{CertificateDer, pem::PemObject};
 
 use crate::{api::Kind, client, config::Config, state::Store};

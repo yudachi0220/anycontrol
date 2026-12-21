@@ -25,7 +25,7 @@ http = "1"
 iroh-base = { version = "1.4.1", default-features = false, features = ["key"] }
 # Patched copy, see vendor/iroh-relay/PATCHES.md.
 iroh-relay = { version = "1.4.1", default-features = false, features = ["tls-ring"] }
-rc-ident = { path = "../../crates/rc-ident" }
+anycontrol-ident = { path = "../../crates/anycontrol-ident" }
 # Already in the tree through iroh-relay; used for the relay HTTP API calls.
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
 rustls = { version = "0.23.46", default-features = false, features = ["ring", "std"] }

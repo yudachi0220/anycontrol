@@ -25,7 +25,7 @@
 //! Answers are plain text: `ok`, else one of the [`Refusal`] words.
 
 use iroh_base::{PublicKey, SecretKey, Signature};
-use rc_ident::{Error, text, wire::Reader};
+use anycontrol_ident::{Error, text, wire::Reader};
 
 pub const CLAIM_PATH: &str = "/rc/claim";
 pub const GUESTS_PATH: &str = "/rc/guests";
@@ -258,7 +258,7 @@ impl Kind {
     }
 }
 
-/// Hardware form factor carried in [`GUESTS_FLAGS`] bits 1..=3 (matches `rc_proto::proto::FORM_*`).
+/// Hardware form factor carried in [`GUESTS_FLAGS`] bits 1..=3 (matches `anycontrol_proto::proto::FORM_*`).
 pub const FORM_UNKNOWN: u8 = 0;
 pub const FORM_DESKTOP: u8 = 1;
 pub const FORM_LAPTOP: u8 = 2;

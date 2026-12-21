@@ -11,7 +11,7 @@ use anyhow::{Result, anyhow};
 use bytes::Bytes;
 use clap::Args;
 use iroh::{EndpointId, RelayUrl, SecretKey, endpoint::Connection};
-use rc_stream::{
+use anycontrol_stream::{
     fec::encode_frame,
     pacer,
     rate::{RateConfig, RateController},

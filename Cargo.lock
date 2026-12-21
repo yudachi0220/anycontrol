@@ -192,6 +192,207 @@ dependencies = [
 ]
 
 [[package]]
+name = "anycontrol"
+version = "1.5.3"
+dependencies = [
+ "anycontrol-audio",
+ "anycontrol-ident",
+ "anycontrol-net",
+ "anycontrol-node",
+ "anycontrol-proto",
+ "anycontrol-stream",
+ "anycontrol-viewer",
+ "anyhow",
+ "arboard",
+ "ashpd",
+ "block2 0.6.2",
+ "bytes",
+ "cc",
+ "clap",
+ "dispatch2",
+ "egui",
+ "egui-wgpu",
+ "egui-winit",
+ "futures-util",
+ "getrandom 0.4.3",
+ "gilrs",
+ "iroh",
+ "iroh-relay",
+ "ksni",
+ "libc",
+ "libpulse-binding",
+ "netdev 0.45.1",
+ "netdev 0.46.3",
+ "noq-proto",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-av-foundation",
+ "objc2-core-audio",
+ "objc2-core-audio-types",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-core-media",
+ "objc2-core-video",
+ "objc2-foundation 0.3.2",
+ "objc2-quartz-core 0.3.2",
+ "objc2-screen-capture-kit",
+ "pipewire",
+ "pkg-config",
+ "png 0.17.16",
+ "pollster",
+ "raw-window-handle",
+ "rc-relay",
+ "reqwest",
+ "rusty-opus",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+ "tracing-subscriber",
+ "vigem-client",
+ "windows",
+ "windows-core",
+ "windows-service",
+ "winit",
+ "winresource",
+ "x11rb",
+ "zbus 6.6.0",
+]
+
+[[package]]
+name = "anycontrol-android"
+version = "1.5.3"
+dependencies = [
+ "android_logger",
+ "anycontrol-mobile",
+ "anycontrol-proto",
+ "anycontrol-viewer",
+ "anyhow",
+ "iroh",
+ "jni 0.21.1",
+ "libc",
+ "log",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
+name = "anycontrol-audio"
+version = "1.5.3"
+dependencies = [
+ "anycontrol-stream",
+ "anyhow",
+ "bytes",
+ "rusty-opus",
+]
+
+[[package]]
+name = "anycontrol-ident"
+version = "1.5.3"
+dependencies = [
+ "blake3",
+ "bs58",
+ "iroh-base",
+]
+
+[[package]]
+name = "anycontrol-ios"
+version = "1.5.3"
+dependencies = [
+ "anycontrol-mobile",
+ "anycontrol-viewer",
+ "anyhow",
+ "libc",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
+name = "anycontrol-mobile"
+version = "1.5.3"
+dependencies = [
+ "anycontrol-audio",
+ "anycontrol-ident",
+ "anycontrol-net",
+ "anycontrol-node",
+ "anycontrol-proto",
+ "anycontrol-stream",
+ "anycontrol-viewer",
+ "anyhow",
+ "bytes",
+ "iroh",
+ "iroh-base",
+ "libc",
+ "rc-relay",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "anycontrol-net"
+version = "1.5.3"
+dependencies = [
+ "anycontrol-proto",
+ "anyhow",
+ "iroh",
+ "iroh-base",
+ "noq-proto",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "anycontrol-node"
+version = "1.5.3"
+dependencies = [
+ "anycontrol-net",
+ "anycontrol-proto",
+ "anyhow",
+ "iroh",
+ "iroh-base",
+ "iroh-relay",
+ "reqwest",
+ "tokio",
+]
+
+[[package]]
+name = "anycontrol-proto"
+version = "1.5.3"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "serde_json",
+]
+
+[[package]]
+name = "anycontrol-stream"
+version = "1.5.3"
+dependencies = [
+ "reed-solomon-simd",
+]
+
+[[package]]
+name = "anycontrol-viewer"
+version = "1.5.3"
+dependencies = [
+ "anycontrol-audio",
+ "anycontrol-ident",
+ "anycontrol-net",
+ "anycontrol-proto",
+ "anycontrol-stream",
+ "anyhow",
+ "bytes",
+ "iroh",
+ "iroh-base",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "anyhow"
 version = "1.0.104"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3367,7 +3568,7 @@ dependencies = [
 
 [[package]]
 name = "netshape"
-version = "1.4.0"
+version = "1.5.3"
 dependencies = [
  "anyhow",
  "clap",
@@ -3377,14 +3578,14 @@ dependencies = [
 
 [[package]]
 name = "nettest"
-version = "1.4.0"
+version = "1.5.3"
 dependencies = [
+ "anycontrol-stream",
  "anyhow",
  "bytes",
  "clap",
  "iroh",
  "noq-proto",
- "rc-stream",
  "tokio",
  "tracing-subscriber",
 ]
@@ -4821,116 +5022,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "rc-android"
-version = "1.4.0"
-dependencies = [
- "android_logger",
- "anyhow",
- "iroh",
- "jni 0.21.1",
- "libc",
- "log",
- "rc-mobile",
- "rc-proto",
- "rc-viewer",
- "serde_json",
- "tracing",
-]
-
-[[package]]
-name = "rc-audio"
-version = "1.4.0"
-dependencies = [
- "anyhow",
- "bytes",
- "rc-stream",
- "rusty-opus",
-]
-
-[[package]]
-name = "rc-ident"
-version = "1.4.0"
-dependencies = [
- "blake3",
- "bs58",
- "iroh-base",
-]
-
-[[package]]
-name = "rc-ios"
-version = "1.4.0"
-dependencies = [
- "anyhow",
- "libc",
- "rc-mobile",
- "rc-viewer",
- "serde_json",
- "tracing",
-]
-
-[[package]]
-name = "rc-mobile"
-version = "1.4.0"
-dependencies = [
- "anyhow",
- "bytes",
- "iroh",
- "iroh-base",
- "libc",
- "rc-audio",
- "rc-ident",
- "rc-net",
- "rc-node",
- "rc-proto",
- "rc-relay",
- "rc-stream",
- "rc-viewer",
- "serde",
- "serde_json",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "rc-net"
-version = "1.4.0"
-dependencies = [
- "anyhow",
- "iroh",
- "iroh-base",
- "noq-proto",
- "rc-proto",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "rc-node"
-version = "1.4.0"
-dependencies = [
- "anyhow",
- "iroh",
- "iroh-base",
- "iroh-relay",
- "rc-net",
- "rc-proto",
- "reqwest",
- "tokio",
-]
-
-[[package]]
-name = "rc-proto"
-version = "1.4.0"
-dependencies = [
- "anyhow",
- "bytes",
- "serde_json",
-]
-
-[[package]]
 name = "rc-relay"
-version = "1.4.0"
+version = "1.5.3"
 dependencies = [
+ "anycontrol-ident",
  "anyhow",
  "arc-swap",
  "blake3",
@@ -4946,7 +5041,6 @@ dependencies = [
  "iroh-relay",
  "netdev 0.45.1",
  "ratatui",
- "rc-ident",
  "rcgen",
  "reqwest",
  "rustls",
@@ -4956,32 +5050,6 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "url",
-]
-
-[[package]]
-name = "rc-stream"
-version = "1.4.0"
-dependencies = [
- "reed-solomon-simd",
-]
-
-[[package]]
-name = "rc-viewer"
-version = "1.4.0"
-dependencies = [
- "anyhow",
- "bytes",
- "iroh",
- "iroh-base",
- "rc-audio",
- "rc-ident",
- "rc-net",
- "rc-proto",
- "rc-stream",
- "serde",
- "serde_json",
- "tokio",
- "tracing",
 ]
 
 [[package]]
@@ -5097,74 +5165,6 @@ dependencies = [
  "arc-swap",
  "reloadable-core",
  "tokio",
-]
-
-[[package]]
-name = "remote-control"
-version = "1.4.0"
-dependencies = [
- "anyhow",
- "arboard",
- "ashpd",
- "block2 0.6.2",
- "bytes",
- "cc",
- "clap",
- "dispatch2",
- "egui",
- "egui-wgpu",
- "egui-winit",
- "futures-util",
- "getrandom 0.4.3",
- "gilrs",
- "iroh",
- "iroh-relay",
- "ksni",
- "libc",
- "libpulse-binding",
- "netdev 0.45.1",
- "netdev 0.46.3",
- "noq-proto",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-av-foundation",
- "objc2-core-audio",
- "objc2-core-audio-types",
- "objc2-core-foundation",
- "objc2-core-graphics",
- "objc2-core-media",
- "objc2-core-video",
- "objc2-foundation 0.3.2",
- "objc2-quartz-core 0.3.2",
- "objc2-screen-capture-kit",
- "pipewire",
- "pkg-config",
- "png 0.17.16",
- "pollster",
- "raw-window-handle",
- "rc-audio",
- "rc-ident",
- "rc-net",
- "rc-node",
- "rc-proto",
- "rc-relay",
- "rc-stream",
- "rc-viewer",
- "reqwest",
- "rusty-opus",
- "serde",
- "serde_json",
- "sha2",
- "tokio",
- "tracing-subscriber",
- "vigem-client",
- "windows",
- "windows-core",
- "windows-service",
- "winit",
- "winresource",
- "x11rb",
- "zbus 6.6.0",
 ]
 
 [[package]]

@@ -4,3 +4,6 @@ app/build/
 local.properties
 app/src/main/jniLibs/
 ui-prototype.html
+
+.kotlin/
+

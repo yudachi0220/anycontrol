@@ -23,7 +23,7 @@ use ratatui::{
     text::{Line, Span},
     widgets::{Block, BorderType, Borders, Clear, Paragraph, Wrap},
 };
-use rc_ident::{proof::unix_now, relay_code::RelayCode};
+use anycontrol_ident::{proof::unix_now, relay_code::RelayCode};
 
 use crate::{
     api::{Guest, Kind},

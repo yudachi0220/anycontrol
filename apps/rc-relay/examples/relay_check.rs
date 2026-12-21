@@ -20,7 +20,7 @@ use anyhow::{Context, Result, anyhow, bail};
 use iroh::{
     Endpoint, EndpointAddr, RelayConfig, RelayMap, RelayMode, RelayUrl, SecretKey, TransportAddr, endpoint::presets,
 };
-use rc_ident::proof::{DeviceProof, unix_now};
+use anycontrol_ident::proof::{DeviceProof, unix_now};
 
 const ALPN: &[u8] = b"rc-relay/check";
 

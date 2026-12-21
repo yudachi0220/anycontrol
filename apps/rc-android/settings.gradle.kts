@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "RemoteControlAndroid"
+rootProject.name = "AnyControlAndroid"
 include(":app")

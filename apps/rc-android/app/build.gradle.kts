@@ -35,10 +35,13 @@ val appVersionName = System.getenv("RC_BUILD_VERSION")
     ?: "0.1.0"
 
 // 0.1.2 -> 1002, 1.4.20 -> 1004020: grows with the semver, so Android accepts each update.
-val appVersionCode = appVersionName.substringBefore('-').split('.')
-    .map { it.toIntOrNull() ?: 0 }
-    .let { p -> p.getOrElse(0) { 0 } * 1_000_000 + p.getOrElse(1) { 0 } * 1_000 + p.getOrElse(2) { 0 } }
-    .coerceAtLeast(1)
+// RC_VERSION_CODE overrides the derived code: lets a versionName downgrade (e.g. aligning
+// with the desktop client's number) still install over a higher code already on the device.
+val appVersionCode = System.getenv("RC_VERSION_CODE")?.trim()?.toIntOrNull()?.takeIf { it > 0 }
+    ?: appVersionName.substringBefore('-').split('.')
+        .map { it.toIntOrNull() ?: 0 }
+        .let { p -> p.getOrElse(0) { 0 } * 1_000_000 + p.getOrElse(1) { 0 } * 1_000 + p.getOrElse(2) { 0 } }
+        .coerceAtLeast(1)
 
 // Where the app looks for the shared release manifest `latest.json` (comma-separated, tried in
 // order; the PC updater reads the same files). RC_UPDATE_URL overrides it for local tests.
@@ -50,7 +53,7 @@ val updateManifestUrls = if (rcUpdateEnv == "off") "" else rcUpdateEnv?.takeIf {
     ).joinToString(",")
 
 android {
-    namespace = "com.rc.android"
+    namespace = "com.anycontrol"
     compileSdk = 35
 
     base {
@@ -128,6 +131,13 @@ android {
             excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin", "META-INF/*.version")
         }
     }
+
+    testOptions {
+        unitTests {
+            // Robolectric + Compose UI 自测需要 Android 资源与测试清单。
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 androidComponents {
@@ -139,6 +149,10 @@ androidComponents {
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
     implementation(composeBom)
+
+    // rememberSaveable  lives in runtime-saveable; foundation only carries it as an
+    // implementation dep, so it is not on our compile classpath otherwise.
+    implementation("androidx.compose.runtime:runtime-saveable:1.7.8")
 
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
@@ -162,4 +176,8 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.8.5")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    // Robolectric 下 createComposeRule 需要清单里声明 ComponentActivity。
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
