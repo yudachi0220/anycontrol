@@ -42,14 +42,14 @@ fn hex_id(id: &Value) -> Result<u128> {
 }
 
 enum Transfer {
-    Send(Vec<PathBuf>),
+    Send(Vec<PathBuf>, bool),
     Text(String),
     Pull(Vec<Offer>, Option<PathBuf>),
 }
 
 pub(super) enum Command {
     Check(bool),
-    Send(u128, Vec<PathBuf>),
+    Send(u128, Vec<PathBuf>, bool),
     SendText(u128, String),
     Pull(u128, u128, Option<PathBuf>),
     Accept(u128, Vec<PathBuf>, Vec<u128>),
@@ -117,7 +117,9 @@ impl Engine {
                 let id = id()?;
                 let inputs: Vec<PathBuf> = serde_json::from_value(value["sources"].take())?;
                 ensure!(!inputs.is_empty() && inputs.iter().all(|p| p.is_absolute()), "expected local file paths");
-                Command::Send(id, inputs)
+                // print=true: 相对路径加 print/ 前缀，被控端落盘后代打（零协议改动）。
+                let print = value.get("print").and_then(Value::as_bool).unwrap_or(false);
+                Command::Send(id, inputs, print)
             }
             Operation::SendText => {
                 let id = id()?;
@@ -445,8 +447,8 @@ async fn queue(
                 let _ = tx.send(Command::Check(true));
                 continue;
             }
-            Command::Send(id, paths) => {
-                jobs.push_back(Job::new(id, Transfer::Send(paths)));
+            Command::Send(id, paths, print) => {
+                jobs.push_back(Job::new(id, Transfer::Send(paths, print)));
             }
             Command::SendText(id, text) => jobs.push_back(Job::new(id, Transfer::Text(text))),
             Command::Pull(id, batch, dest) => {
@@ -508,7 +510,7 @@ async fn queue(
             j.state = "running";
             j.cancel = Some(stop);
             // Each upload has its own approval; the inbox connection never authorizes a push.
-            let target = if matches!(task, Transfer::Send(_) | Transfer::Text(_)) {
+            let target = if matches!(task, Transfer::Send(..) | Transfer::Text(_)) {
                 Arc::new(Client::new(&client.inner, client.peer))
             } else { client.clone() };
             // A running job must not keep the queue alive after the peer is forgotten.
@@ -554,7 +556,7 @@ async fn queue(
     // The UI owns staging files as soon as enqueue succeeds, before a Job exists.
     while let Some(command) = stopped {
         match command {
-            Command::Send(id, _) | Command::SendText(id, _) | Command::Pull(id, _, _) => { canceled.insert(id); }
+            Command::Send(id, _, _) | Command::SendText(id, _) | Command::Pull(id, _, _) => { canceled.insert(id); }
             _ => {}
         }
         stopped = rx.try_recv().ok();
@@ -720,8 +722,9 @@ fn terminal_close(err: &ConnectionError) -> bool {
 impl Work {
     async fn run(&mut self, task: Transfer, out: &mut Output) -> Result<()> {
         let items = match task {
-            Transfer::Send(paths) => {
-                uploads(paths, FilePath { relative: String::new() }, out).await?
+            Transfer::Send(paths, print) => {
+                let dir = FilePath { relative: if print { "print/".into() } else { String::new() } };
+                uploads(paths, dir, out).await?
             }
             Transfer::Text(text) => {
                 let reply = self.client.query(Request::PutText { id: self.id, text }).await?;
@@ -964,7 +967,7 @@ mod tests {
                 _ = until(&mut observed, "jobs", |v| v["jobs"][0]["state"] == "running") => {}
             }
             if explicit_stop { tx.send(Command::Stop).unwrap(); }
-            tx.send(Command::Send(2, vec![dir.join("queued")])).unwrap();
+            tx.send(Command::Send(2, vec![dir.join("queued")], false)).unwrap();
             tx.send(Command::Pull(3, 0, None)).unwrap();
             tx.send(Command::SendText(4, "queued".into())).unwrap();
             if !explicit_stop { drop(tx); }
@@ -1247,7 +1250,7 @@ mod tests {
             Ok::<_, anyhow::Error>(())
         };
         let run = async {
-            work().run(Transfer::Send(vec![file.clone()]), &mut Output::default()).await?;
+            work().run(Transfer::Send(vec![file.clone()], false), &mut Output::default()).await?;
             let mut inbox = Inbox::default();
             inbox.check(&client).await?;
             let mut output = Output::default();
@@ -1260,10 +1263,10 @@ mod tests {
             assert!(inbox.published.is_empty());
             assert_eq!(fs::read(&stale).await?, b"stale");
             fs::remove_file(&stale).await?;
-            let err = work().run(Transfer::Send(vec![file.clone()]), &mut Output::default()).await.unwrap_err();
+            let err = work().run(Transfer::Send(vec![file.clone()], false), &mut Output::default()).await.unwrap_err();
             assert!(matches!(err.downcast_ref::<RemoteFailure>(), Some(RemoteFailure(403))));
             assert_eq!(err.root_cause().to_string(), "destination denied");
-            work().run(Transfer::Send(vec![large]), &mut Output::default()).await?;
+            work().run(Transfer::Send(vec![large], false), &mut Output::default()).await?;
             assert!(denied(&std::io::Error::from(ErrorKind::PermissionDenied).into()));
             assert!(!dir.read_dir()?.any(|e| e.unwrap().path().extension().is_some_and(|ext| ext == "rcpart")));
             Ok::<_, anyhow::Error>(())

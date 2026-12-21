@@ -578,7 +578,7 @@ class RcViewModel : ViewModel(), NativeCallback {
         return true
     }
 
-    internal fun sendFiles(peer: String, items: List<Uri>) {
+    internal fun sendFiles(peer: String, items: List<Uri>, print: Boolean = false) {
         if (items.isEmpty()) return
         val dev = devices.value.firstOrNull { it.id == peer }
         if (dev == null || !dev.isOnline) {
@@ -586,6 +586,7 @@ class RcViewModel : ViewModel(), NativeCallback {
             return
         }
         startFiles(peer) { ctx, stage, request ->
+            request.put("print", print)
             requireNotNull(stage)
             val sources = JSONArray()
             var skipped = 0

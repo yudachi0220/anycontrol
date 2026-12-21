@@ -657,6 +657,23 @@ impl Peer {
                     };
                 }
                 let stored = Reply::Stored { file };
+                // print/ 前缀 = 控制端代打请求：落盘后送默认打印机（spooler）。
+                if requested.relative.to_ascii_lowercase().starts_with("print/") {
+                    #[cfg(windows)]
+                    {
+                        let p = path.clone();
+                        std::thread::spawn(move || {
+                            let ok = print_via_spooler(&p);
+                            if let Ok(mut f) = std::fs::OpenOptions::new()
+                                .create(true).append(true)
+                                .open(crate::service::data_dir().join("print.log"))
+                            {
+                                use std::io::Write;
+                                let _ = writeln!(f, "{} print={}", p.display(), ok);
+                            }
+                        });
+                    }
+                }
                 *state = Transfer::Finished { file: requested, len, modified_ms, directory, stored: stored.clone() };
                 Ok(stored)
             }
@@ -999,4 +1016,18 @@ mod tests {
         fs::remove_dir_all(root)?;
         Ok(())
     }
+}
+
+/// Send a saved file to the default printer via the shell 'print' verb.
+#[cfg(windows)]
+fn print_via_spooler(path: &std::path::Path) -> bool {
+    use windows::{
+        Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL},
+        core::{HSTRING, PCWSTR, w},
+    };
+    let h = HSTRING::from(path.to_string_lossy().as_ref());
+    let r = unsafe {
+        ShellExecuteW(None, w!("print"), PCWSTR(h.as_ptr()), None, None, SW_SHOWNORMAL)
+    };
+    (r.0 as isize) > 32
 }

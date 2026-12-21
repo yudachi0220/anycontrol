@@ -53,6 +53,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Print
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -834,6 +835,27 @@ internal fun BoxScope.FileShareTarget(
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                             )
+                                        }
+                                        // 打印机图标：发送并由被控端默认打印机代打。
+                                        if (current.text == null) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(34.dp)
+                                                    .clip(CircleShape)
+                                                    .background(palette.label3.copy(alpha = 0.18f))
+                                                    .liquidPress(pressedScale = 0.9f) {
+                                                        vm.sendFiles(device.id, current.files, print = true)
+                                                        dismiss()
+                                                    },
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Print,
+                                                    contentDescription = "print",
+                                                    tint = palette.label,
+                                                    modifier = Modifier.size(17.dp),
+                                                )
+                                            }
                                         }
                                         Icon(
                                             imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
