@@ -277,6 +277,7 @@ fn parse_snap(text: &str) -> Result<(Snap, bool, bool, bool)> {
             "hosting" | "notice" | "easytier" | "gdriver" => 3, "asking" | "suggest" | "gen" => 2,
             "files-supported" | "files-active" | "file-text" | "vdisplay-recovery" => 1,
             "vdriver" => 6, "vdisp" => 12,
+            "printredir" => 4,
             tag => anyhow::bail!("unknown snapshot record: {tag}"),
         };
         anyhow::ensure!(f.len() == width && !line.contains('\r'), "invalid {} snapshot row", f[0]);
@@ -1709,6 +1710,12 @@ impl Backend {
             return;
         }
         self.act("printredir\tunmount");
+    }
+
+    /// Whether a printredir mount is currently active (snap feedback).
+    #[cfg(windows)]
+    pub(super) fn printredir_mounted(&self) -> bool {
+        self.sh.snap.lock().unwrap().print_mounted.is_some()
     }
 
     pub fn set_language(&self, lang: crate::i18n::LangPref) {

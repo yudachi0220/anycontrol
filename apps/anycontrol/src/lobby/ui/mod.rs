@@ -318,6 +318,30 @@ pub struct App {
 
 /// `hidden`: started at sign-in, with only the icon in the tray.
 pub fn run(b: Backend, hidden: bool) -> anyhow::Result<()> {
+    // Test hook: ANYCONTROL_PRINTREDIR_AUTO_MOUNT="<peerHex>,<printer>" auto-mounts
+    // shortly after start; unset in production, so zero cost there.
+    #[cfg(windows)]
+    {
+        if let Ok(spec) = std::env::var("ANYCONTROL_PRINTREDIR_AUTO_MOUNT") {
+            let (peer, printer) = spec
+                .split_once(',')
+                .map(|(a, b)| (a.to_string(), b.to_string()))
+                .unwrap_or_default();
+            if !peer.is_empty() && !printer.is_empty() {
+                let b2 = b.clone();
+                std::thread::spawn(move || {
+                    // 对端可能还没上线：重试到成功或超时（mount 幂等：先卸再挂）。
+                    for _ in 0..90 {
+                        std::thread::sleep(std::time::Duration::from_secs(10));
+                        if b2.printredir_mounted() {
+                            break;
+                        }
+                        b2.printredir_mount(&peer, &printer);
+                    }
+                });
+            }
+        }
+    }
     host::run(
         host::Config {
             // The preview's own title: nothing that looks for the real lobby's window finds it.

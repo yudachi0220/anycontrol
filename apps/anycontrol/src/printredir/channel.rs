@@ -82,6 +82,11 @@ pub async fn read_frame<R: AsyncReadExt + Unpin>(r: &mut R) -> Result<Option<Fra
 /// control message, buffer document bytes, RAW-spool on stream end.
 #[cfg(windows)]
 pub async fn serve_host(conn: Connection) {
+    crate::log!(
+        "printredir host: conn from {} alpn={:?}",
+        conn.remote_id(),
+        String::from_utf8_lossy(conn.alpn())
+    );
     let (mut send, mut recv) = match tokio::time::timeout(std::time::Duration::from_secs(10), conn.accept_bi()).await {
         Ok(Ok(pair)) => pair,
         Ok(Err(e)) => {
@@ -230,7 +235,9 @@ pub async fn mount_stream(
     port: u16,
 ) -> Result<Vec<String>> {
     unmount();
+    crate::log!("printredir ctrl: dial ok, opening bi stream");
     let (mut send, mut recv) = conn.open_bi().await?;
+    crate::log!("printredir ctrl: bi stream open");
     let printers = loop {
         match read_frame(&mut recv).await? {
             Some(Frame::Ctrl(c)) if c.cmd == "printers" => break c.printers,
@@ -241,12 +248,19 @@ pub async fn mount_stream(
     };
     write_ctrl(&mut send, "mount", Some(&host_printer)).await?;
 
-    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
+    enum OutMsg {
+        Data(Vec<u8>),
+        End,
+    }
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<OutMsg>();
     let notify = Arc::new(tokio::sync::Notify::new());
     let on_doc: Arc<dyn Fn(Bytes, bool) + Send + Sync> = {
         let tx = tx.clone();
-        Arc::new(move |b, _end| {
-            let _ = tx.send(b.to_vec());
+        Arc::new(move |b, end| {
+            let _ = tx.send(OutMsg::Data(b.to_vec()));
+            if end {
+                let _ = tx.send(OutMsg::End);
+            }
         })
     };
     let server = super::server::IppServer::new(&format!("AnyControl {host_printer}"), on_doc);
@@ -261,15 +275,17 @@ pub async fn mount_stream(
             loop {
                 tokio::select! {
                     maybe = rx.recv() => match maybe {
-                        Some(b) => {
+                        Some(OutMsg::Data(b)) => {
                             if write_frame(&mut send, DATA, &b).await.is_err() { break; }
+                        }
+                        Some(OutMsg::End) => {
+                            if write_ctrl(&mut send, "end", None).await.is_err() { break; }
                         }
                         None => break,
                     },
                     _ = notify.notified() => break,
                 }
             }
-            let _ = write_ctrl(&mut send, "end", None).await;
             let _ = send.shutdown().await;
         })
     };
@@ -294,5 +310,54 @@ pub fn unmount() {
         m.server.abort();
         m.writer.abort();
         crate::log!("printredir: unmounted {}", m.host_printer);
+    }
+}
+
+/// Ops/test hook: watch `<data dir>\printredir-auto.txt` for "peerHex,printer";
+/// on change, install the queue (if needed) and mount. Bypasses lobby IPC so
+/// mounts can be triggered headlessly.
+pub async fn watch_auto_mount(sh: Arc<crate::node::Shared>) {
+    let mut last = String::new();
+    loop {
+        tokio::time::sleep(std::time::Duration::from_secs(5)).await;
+        let path = crate::service::data_dir().join("printredir-auto.txt");
+        let content = std::fs::read_to_string(&path).unwrap_or_default();
+        let content = content.trim().to_string();
+        if content.is_empty() || content == last {
+            continue;
+        }
+        last = content.clone();
+        let (peer, printer) = match content.split_once(',') {
+            Some((a, b)) => (a.trim().to_string(), b.trim().to_string()),
+            None => {
+                crate::log!("printredir auto: bad flag file content");
+                continue;
+            }
+        };
+        let peer_id: EndpointId = match peer.parse() {
+            Ok(p) => p,
+            Err(e) => {
+                crate::log!("printredir auto: bad peer id: {e}");
+                continue;
+            }
+        };
+        let queue = format!("AnyControl {printer}");
+        let q = queue.clone();
+        let created = match tokio::task::spawn_blocking(move || {
+            crate::printredir::queue::create_remote_queue(&q, PORT)
+        })
+        .await
+        {
+            Ok(inner) => inner,
+            Err(e) => Err(anyhow::anyhow!("join: {e}")),
+        };
+        if let Err(e) = created {
+            crate::log!("printredir auto: queue create failed: {e}");
+            continue;
+        }
+        match crate::node::mount_remote_printer(&sh, peer_id, printer.clone(), PORT).await {
+            Ok(_) => crate::log!("printredir auto: mounted {printer}"),
+            Err(e) => crate::log!("printredir auto: mount failed: {e:#}"),
+        }
     }
 }

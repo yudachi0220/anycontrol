@@ -60,12 +60,25 @@ fn run_elevated(script: &str) -> Result<()> {
 pub fn create_remote_queue(printer_name: &str, port: u16) -> Result<()> {
     let port_key = format!(r"HKLM\{MONITOR_PORTS_KEY}\IP_127.0.0.1:{port}");
     let script = format!(
-        "reg add \"{k}\" /v Hostname /t REG_SZ /d \"127.0.0.1\" /f | Out-Null; reg add \"{k}\" /v Port /t REG_SZ /d \"{p}\" /f | Out-Null; reg add \"{k}\" /v \"SNMP Enabled\" /t REG_SZ /d \"0\" /f | Out-Null; reg add \"{k}\" /v Protocol /t REG_SZ /d \"RAW\" /f | Out-Null; reg add \"{k}\" /v \"Port Number\" /t REG_SZ /d \"{p}\" /f | Out-Null; if (-not (Get-Printer -Name '{n}' -ErrorAction SilentlyContinue)) {{ Add-Printer -Name '{n}' -DriverName 'Microsoft IPP Class Driver' -PortName 'IP_127.0.0.1:{p}' }}; Get-Printer -Name '{n}' | Select-Object -ExpandProperty Name",
-        k = port_key,
+        "$ErrorActionPreference = 'Stop'; if (Get-Printer -Name '{n}' -ErrorAction SilentlyContinue) {{ exit 0 }}; if (-not (Get-PrinterPort -Name 'IP_127.0.0.1:{p}' -ErrorAction SilentlyContinue)) {{ Add-PrinterPort -Name 'IP_127.0.0.1:{p}' -PrinterHostAddress '127.0.0.1' -PortNumber {p} }}; Add-Printer -Name '{n}' -DriverName 'Microsoft IPP Class Driver' -PortName 'IP_127.0.0.1:{p}'; Get-Printer -Name '{n}' | Select-Object -ExpandProperty Name",
         p = port,
         n = printer_name
     );
+    let _ = port_key;
     run_elevated(&script)?;
+    // 验证队列真的在 spooler 里（非终止错误不会改退出码，必须复查）。
+    let check = Command::new("powershell")
+        .args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            &format!("Get-Printer -Name '{printer_name}' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name"),
+        ])
+        .output();
+    let present = matches!(&check, Ok(o) if o.status.success() && !String::from_utf8_lossy(&o.stdout).trim().is_empty());
+    if !present {
+        anyhow::bail!("queue {printer_name} not present after install");
+    }
     crate::log!("printredir: queue {printer_name} created on port {port}");
     Ok(())
 }

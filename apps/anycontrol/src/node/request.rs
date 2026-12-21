@@ -860,11 +860,14 @@ impl Node {
                         Err(e) => Some(e.to_string()),
                     };
                     if let Some(e) = err {
+                        crate::log!("printredir: queue create failed: {e}");
                         crate::printredir::channel::set_list(Vec::new(), e);
                         sh.changed();
                         return;
                     }
-                    if let Err(e) = crate::node::mount_remote_printer(&sh, peer, printer, PORT).await {
+                    let mres = crate::node::mount_remote_printer(&sh, peer, printer, PORT).await;
+                    if let Err(e) = mres {
+                        crate::log!("printredir: mount failed: {e:#}");
                         crate::printredir::channel::set_list(Vec::new(), e.to_string());
                         sh.changed();
                     }

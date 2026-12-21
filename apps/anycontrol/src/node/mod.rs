@@ -304,7 +304,7 @@ impl Drop for TermLease {
     }
 }
 
-struct Shared {
+pub(crate) struct Shared {
     opts: Options,
     #[cfg(all(windows, feature = "desktop"))]
     easytier: Arc<crate::plugin_easytier::Plugin>,
@@ -364,6 +364,12 @@ struct Shared {
 #[derive(Clone)]
 pub struct Node {
     sh: Arc<Shared>,
+}
+
+impl Node {
+    pub(crate) fn sh(&self) -> &Arc<Shared> {
+        &self.sh
+    }
 }
 
 const CONNECT_WAIT: Duration = Duration::from_secs(10);

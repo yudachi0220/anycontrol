@@ -807,6 +807,11 @@ pub(crate) async fn start_local(opts: Options) -> Result<Node> {
 
 pub async fn run_headless(opts: Options) -> Result<()> {
     let node = start_local(opts).await?;
+    #[cfg(windows)]
+    {
+        let sh = node.sh().clone();
+        tokio::spawn(crate::printredir::channel::watch_auto_mount(sh));
+    }
     let code = crate::goaway::wait().await;
     if code == net::CLOSE_HANDOFF {
         node.stop_for_handoff().await;
