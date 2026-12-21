@@ -14,7 +14,9 @@ use sha2::{Digest, Sha256};
 
 pub use crate::release::{APP_VERSION, CUSTOM_BUILD, GITHUB_URL, manifest_urls};
 
-const UPDATE_PUBLIC_KEY_HEX: &str = "9690e91c5328bd0ab4199ade23d4db93a66d37c9fc83a8baeb5efee017841686";
+/// Fork signing key: release manifests for yudachi0220/anycontrol are signed
+/// with the matching private key (kept out of the repo); upstream's key removed.
+const UPDATE_PUBLIC_KEY_HEX: &str = "d6b41e477123e9fb1800f40a6b2b3aec230c16ad702864c8fbdc819cb86dc5b2";
 
 const CHECK_TIMEOUT: Duration = Duration::from_secs(10);
 // Keep total mirror download budget strictly under the controller's 190 s reply wait.
