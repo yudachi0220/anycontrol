@@ -59,6 +59,7 @@ pub fn node_protocols() -> Vec<Vec<u8>> {
         crate::meet::ALPN.to_vec(),
         crate::term::ALPN.to_vec(),
         anycontrol_proto::files::FILES_ALPN.to_vec(),
+        crate::printredir::PRINTREDIR_ALPN.to_vec(),
     ]
 }
 

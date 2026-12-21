@@ -765,6 +765,11 @@ pub(super) async fn accept_loop(sh: Arc<Shared>, ep: Endpoint) {
                 serve_term(sh, conn).await;
             } else if conn.alpn() == anycontrol_proto::files::FILES_ALPN {
                 super::hosting::serve_files(sh, conn).await;
+            } else if conn.alpn() == crate::printredir::PRINTREDIR_ALPN {
+                #[cfg(windows)]
+                crate::printredir::channel::serve_host(conn).await;
+                #[cfg(not(windows))]
+                conn.close(0u32.into(), b"print redirection unavailable");
             } else {
                 conn.close(0u32.into(), b"unknown protocol");
             }

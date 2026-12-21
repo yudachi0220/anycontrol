@@ -886,7 +886,7 @@ async fn file_identity_keeps_direct_peers_and_checks_service_delegation() -> Res
 }
 
 /// Dial over this node's already-warm, authenticated endpoint.
-pub(super) async fn dial_fresh(sh: &Arc<Shared>, target: EndpointId, alpn: &[u8]) -> Result<Connection> {
+pub(crate) async fn dial_fresh(sh: &Arc<Shared>, target: EndpointId, alpn: &[u8]) -> Result<Connection> {
     let ((addrs, relays), redial, file_lease) = {
         let st = sh.st.lock().unwrap();
         // Same admission fence as the final renewal check, before taking an endpoint handle.

@@ -72,6 +72,13 @@ pub struct Snap {
     pub vdriver: Option<VDriverSnap>,
     pub vdisplays: Vec<VDispSnap>,
     pub gdriver: Option<GDriverSnap>,
+    /// Print-redirection plugin state (Windows only).
+    #[cfg(windows)]
+    pub print_printers: Vec<String>,
+    #[cfg(windows)]
+    pub print_err: String,
+    #[cfg(windows)]
+    pub print_mounted: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -387,6 +394,16 @@ fn parse_snap(text: &str) -> Result<(Snap, bool, bool, bool)> {
                     source_name: g(10),
                     expires_in_secs: f.get(11).and_then(|v| v.parse::<u64>().ok()),
                 });
+            }
+            #[cfg(windows)]
+            "printredir" => {
+                s.print_mounted = f.get(1).filter(|x| !x.is_empty()).map(|x| x.to_string());
+                s.print_err = g(2).to_string();
+                s.print_printers = g(3)
+                    .split('\u{1f}')
+                    .filter(|x| !x.is_empty())
+                    .map(|x| x.to_string())
+                    .collect();
             }
             _ => {}
         }
@@ -1671,6 +1688,27 @@ impl Backend {
             return;
         }
         self.act(&format!("set\twake-display\t{}", on as u8));
+    }
+
+    pub(super) fn printredir_list(&self, peer: &str) {
+        if PREVIEW {
+            return;
+        }
+        self.act(&format!("printredir\tlist\t{peer}"));
+    }
+
+    pub(super) fn printredir_mount(&self, peer: &str, printer: &str) {
+        if PREVIEW {
+            return;
+        }
+        self.act(&format!("printredir\tmount\t{peer}\t{printer}"));
+    }
+
+    pub(super) fn printredir_unmount(&self) {
+        if PREVIEW {
+            return;
+        }
+        self.act("printredir\tunmount");
     }
 
     pub fn set_language(&self, lang: crate::i18n::LangPref) {

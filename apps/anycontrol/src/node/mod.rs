@@ -66,6 +66,28 @@ use crate::{
 
 mod devices;
 mod hosting;
+
+/// Mount a remote printer (printredir) over a fresh dedicated connection.
+#[cfg(windows)]
+pub(crate) async fn mount_remote_printer(
+    sh: &Arc<Shared>,
+    peer: EndpointId,
+    host_printer: String,
+    port: u16,
+) -> anyhow::Result<Vec<String>> {
+    let conn = hosting::dial_fresh(sh, peer, crate::printredir::PRINTREDIR_ALPN).await?;
+    crate::printredir::channel::mount_stream(conn, peer, host_printer, port).await
+}
+
+/// List a peer's installed printers over a fresh printredir connection.
+#[cfg(windows)]
+pub(crate) async fn list_remote_printers(
+    sh: &Arc<Shared>,
+    peer: EndpointId,
+) -> anyhow::Result<Vec<String>> {
+    let conn = hosting::dial_fresh(sh, peer, crate::printredir::PRINTREDIR_ALPN).await?;
+    crate::printredir::channel::list_on_conn(conn).await
+}
 mod lifecycle;
 mod pairing;
 mod peer;

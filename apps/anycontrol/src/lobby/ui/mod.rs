@@ -301,6 +301,8 @@ pub struct App {
     vdisp: plugins::VdispUi,
     gamepad: plugins::GamepadUi,
     #[cfg(windows)]
+    print: plugins::PrintRedirUi,
+    #[cfg(windows)]
     auto_unlock: plugins::AutoUnlockUi,
     pub(super) theme_diy_open: bool,
     pub(super) theme_save_due: Option<(theme::ThemeAxes, Instant)>,
@@ -375,6 +377,8 @@ pub fn run(b: Backend, hidden: bool) -> anyhow::Result<()> {
                 fleet_mode: false,
                 vdisp: plugins::VdispUi::default(),
                 gamepad: plugins::GamepadUi::default(),
+                #[cfg(windows)]
+                print: plugins::PrintRedirUi::default(),
                 #[cfg(windows)]
                 auto_unlock: plugins::AutoUnlockUi::default(),
                 theme_diy_open: false,

@@ -126,6 +126,19 @@ impl RoomEditor {
     }
 }
 
+#[cfg(windows)]
+pub(super) struct PrintRedirUi {
+    pub peer: usize,
+    pub sel: usize,
+}
+
+#[cfg(windows)]
+impl Default for PrintRedirUi {
+    fn default() -> Self {
+        Self { peer: 0, sel: 0 }
+    }
+}
+
 pub(super) struct VdispUi {
     pub(super) expanded: bool,
     info_open: bool,
@@ -305,6 +318,11 @@ impl App {
         ui.add_space(12.0);
         #[cfg(windows)]
         self.gamepad_plugin_card(ui, snap);
+        #[cfg(windows)]
+        {
+            ui.add_space(12.0);
+            self.print_redir_card(ui, snap);
+        }
         #[cfg(not(windows))]
         {
             group(ui, |ui| {
@@ -1449,6 +1467,100 @@ impl App {
         }
         if let Some((tone, msg)) = toast_msg {
             self.toast(tone, msg);
+        }
+    }
+
+    #[cfg(windows)]
+    fn print_redir_card(&mut self, ui: &mut egui::Ui, snap: &Snap) {
+        enum Act {
+            List(iroh::EndpointId),
+            Mount(iroh::EndpointId, String),
+            Unmount,
+        }
+        let mut act = None;
+        let peers: Vec<(iroh::EndpointId, String)> = snap
+            .devs
+            .iter()
+            .filter(|d| !d.phone)
+            .map(|d| (d.id, d.name.clone()))
+            .collect();
+        let desc = match &snap.print_mounted {
+            Some(m) => {
+                if is_en() {
+                    format!("Mounted: any app's Ctrl+P can pick \"AnyControl {m}\"")
+                } else {
+                    format!("已挂载：任何应用 Ctrl+P 选 \"AnyControl {m}\" 即打到对端打印机")
+                }
+            }
+            None => tr(
+                "把对端电脑的打印机挂载到本机，Ctrl+P 直接可选（数据走 AnyControl 通道，直连/中继均可）",
+                "Mount a peer's printers locally; they appear in every app's Ctrl+P (bytes ride the AnyControl channel, direct or relay)",
+            )
+            .to_string(),
+        };
+        group(ui, |ui| {
+            let c = pal();
+            let mut item =
+                Item::new(Lead::Icon(ic::SERVER), tr("远程打印", "Remote Print")).desc(&desc).first(true).right_width(230.0);
+            if snap.print_mounted.is_some() {
+                item = item.title_badge(tr("已挂载", "Mounted"), c.green_tint, c.green);
+            }
+            item.show(ui, |ui| {
+                ui.spacing_mut().item_spacing.x = 8.0;
+                if let Some(m) = snap.print_mounted.clone() {
+                    if Btn::new(tr("卸载", "Unmount")).look(Look::Ghost).height(30.0).show(ui).clicked() {
+                        act = Some(Act::Unmount);
+                    }
+                    let _ = m;
+                } else {
+                    let names: Vec<String> = peers.iter().map(|(_, n)| n.clone()).collect();
+                    egui::ComboBox::from_id_salt("pr_peer")
+                        .selected_text(names.get(self.print.peer).cloned().unwrap_or_default())
+                        .show_ui(ui, |ui| {
+                            for (i, n) in names.iter().enumerate() {
+                                if ui.selectable_label(self.print.peer == i, n).clicked() {
+                                    self.print.peer = i;
+                                }
+                            }
+                        });
+                    if Btn::new(tr("获取打印机", "Fetch printers")).height(30.0).show(ui).clicked() {
+                        if let Some((id, _)) = peers.get(self.print.peer) {
+                            act = Some(Act::List(*id));
+                        }
+                    }
+                    let pnames = &snap.print_printers;
+                    egui::ComboBox::from_id_salt("pr_printer")
+                        .selected_text(pnames.get(self.print.sel).cloned().unwrap_or_default())
+                        .show_ui(ui, |ui| {
+                            for (i, n) in pnames.iter().enumerate() {
+                                if ui.selectable_label(self.print.sel == i, n).clicked() {
+                                    self.print.sel = i;
+                                }
+                            }
+                        });
+                    if Btn::new(tr("安装并挂载", "Install & mount"))
+                        .look(Look::Primary)
+                        .height(30.0)
+                        .show(ui)
+                        .clicked()
+                    {
+                        if let (Some((id, _)), Some(p)) =
+                            (peers.get(self.print.peer), pnames.get(self.print.sel))
+                        {
+                            act = Some(Act::Mount(*id, p.clone()));
+                        }
+                    }
+                }
+                if !snap.print_err.is_empty() {
+                    ui.colored_label(c.danger, snap.print_err.clone());
+                }
+            });
+        });
+        match act {
+            Some(Act::List(id)) => self.b.printredir_list(&id.to_string()),
+            Some(Act::Mount(id, p)) => self.b.printredir_mount(&id.to_string(), &p),
+            Some(Act::Unmount) => self.b.printredir_unmount(),
+            None => {}
         }
     }
 

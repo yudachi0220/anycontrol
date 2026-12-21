@@ -12,6 +12,7 @@ mod batch;
 mod cc;
 mod discovery;
 mod files;
+mod printredir;
 #[cfg(feature = "desktop")]
 mod doctor;
 #[cfg_attr(unix, path = "unix/goaway.rs")]

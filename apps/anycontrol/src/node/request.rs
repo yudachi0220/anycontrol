@@ -409,6 +409,8 @@ impl Node {
                     _ => Err(anyhow!("unknown settings key {key}")),
                 }
             }
+            #[cfg(windows)]
+            "printredir" => self.printredir_op(&f),
             #[cfg(win_mac_desktop)]
             "hotkeys" if f.len() == 1 => Ok(self.sh.st.lock().unwrap().settings.hotkeys.ipc_fields()),
             #[cfg(win_mac_desktop)]
@@ -706,6 +708,19 @@ impl Node {
         }
         #[cfg(windows)]
         {
+            let (printers, err) = crate::printredir::channel::list_state();
+            let mounted = crate::printredir::channel::mounted()
+                .map(|(hp, _, _)| hp.replace(['\t', '\n'], " "))
+                .unwrap_or_default();
+            out += &format!(
+                "printredir\t{}\t{}\t{}\n",
+                mounted,
+                err.replace(['\t', '\n'], " "),
+                printers.join("\u{1f}")
+            );
+        }
+        #[cfg(windows)]
+        {
             let (state, err) = if crate::gamepad::is_driver_installing() {
                 ("installing", String::new())
             } else if crate::gamepad::driver_installed() {
@@ -803,6 +818,68 @@ impl Node {
         match r {
             Ok(body) => format!("ok\n{body}"),
             Err(e) => format!("err\t{}\n", format!("{e:#}").replace(['\t', '\n'], " ")),
+        }
+    }
+
+    /// Print-redirection plugin ops: list / mount / unmount a peer's printers.
+    #[cfg(windows)]
+    fn printredir_op(&self, f: &[&str]) -> Result<String> {
+        use crate::printredir::channel::PORT;
+        let key = f.get(1).copied().unwrap_or("");
+        let peer_hex = f.get(2).copied().unwrap_or("");
+        let printer = f.get(3).copied().unwrap_or("");
+        let parse = |s: &str| s.parse::<EndpointId>().map_err(|_| anyhow::anyhow!("bad peer"));
+        match key {
+            "list" => {
+                let peer = parse(peer_hex)?;
+                let sh = self.sh.clone();
+                tokio::spawn(async move {
+                    let res = crate::node::list_remote_printers(&sh, peer).await;
+                    match res {
+                        Ok(l) => crate::printredir::channel::set_list(l, String::new()),
+                        Err(e) => crate::printredir::channel::set_list(Vec::new(), e.to_string()),
+                    }
+                    sh.changed();
+                });
+                Ok(String::new())
+            }
+            "mount" => {
+                let peer = parse(peer_hex)?;
+                let printer = printer.to_string();
+                let sh = self.sh.clone();
+                tokio::spawn(async move {
+                    let queue = format!("AnyControl {printer}");
+                    let q = queue.clone();
+                    let created = tokio::task::spawn_blocking(move || {
+                        crate::printredir::queue::create_remote_queue(&q, PORT)
+                    })
+                    .await;
+                    let err = match created {
+                        Ok(Ok(())) => None,
+                        Ok(Err(e)) => Some(e.to_string()),
+                        Err(e) => Some(e.to_string()),
+                    };
+                    if let Some(e) = err {
+                        crate::printredir::channel::set_list(Vec::new(), e);
+                        sh.changed();
+                        return;
+                    }
+                    if let Err(e) = crate::node::mount_remote_printer(&sh, peer, printer, PORT).await {
+                        crate::printredir::channel::set_list(Vec::new(), e.to_string());
+                        sh.changed();
+                    }
+                });
+                Ok(String::new())
+            }
+            "unmount" => {
+                if let Some((hp, _, _)) = crate::printredir::channel::mounted() {
+                    let _ = crate::printredir::queue::remove_remote_queue(&format!("AnyControl {hp}"));
+                }
+                crate::printredir::channel::unmount();
+                self.sh.changed();
+                Ok(String::new())
+            }
+            _ => Err(anyhow::anyhow!("bad printredir op")),
         }
     }
 
